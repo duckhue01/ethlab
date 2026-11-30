@@ -6,209 +6,444 @@
   <title>Gasper — LMD-GHOST Fork Choice Visualizer</title>
   <style>
     :root {
-      --bg: #0f1117; --card: #181a20; --border: #2a2d38; --fg: #e4e4e7;
-      --muted: #71717a; --blue: #3b82f6; --amber: #f59e0b; --emerald: #10b981;
-      --purple: #a855f7; --red: #ef4444; --cyan: #06b6d4; --pink: #ec4899;
+      --bg: #f4f6fb;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+      --cyan: #0891b2;
+      --cyan-soft: #ecfeff;
+      --cyan-border: #67e8f9;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-    code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
-    pre code { background: none; padding: 0; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    code {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
 
     /* Layout */
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-    .grid-main { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
-    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .grid-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
-    .grid-4col { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
-    @media (max-width: 900px) {
-      .grid-main, .grid-2col, .grid-3col { grid-template-columns: 1fr; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+    .grid-main { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+    .grid-4col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .grid-5col { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 960px) {
+      .grid-main, .grid-2col, .grid-3col, .grid-5col { grid-template-columns: 1fr; }
       .grid-4col { grid-template-columns: 1fr 1fr; }
     }
 
-    /* Components */
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    /* Header & Nav */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    header h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: var(--fg); display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; font-size: 15px; font-weight: 800;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .spec-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 600; color: var(--muted);
+    }
+    .spec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+
+    .tabs-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      margin: 18px 0;
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--fg); background: var(--surface); }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+    .tab-pane { display: none; animation: fadeIn 0.18s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Headings */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
     .card-thick { border-width: 2px; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 0; }
-    header h1 { font-size: 22px; font-weight: 700; }
-    header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    h2 { font-size: 18px; font-weight: 700; text-align: center; }
-    h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+    h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; text-align: center; color: var(--fg); }
+    h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 10px; color: var(--fg); display: flex; align-items: center; gap: 7px; }
     .subtitle { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
-    .tab-btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; }
-    .tab-btn:hover { color: var(--fg); }
-    .tab-btn.active { background: var(--card); border-color: var(--blue); color: var(--fg); }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
     /* Buttons */
-    .btn { padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid; cursor: pointer; transition: all 0.15s; }
-    .btn:hover { filter: brightness(1.2); }
-    .btn-blue { background: rgba(59,130,246,0.1); border-color: var(--blue); color: #60a5fa; }
-    .btn-purple { background: rgba(168,85,247,0.1); border-color: var(--purple); color: #c084fc; }
-    .btn-red { background: rgba(239,68,68,0.1); border-color: var(--red); color: #f87171; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .btn-blue { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue); }
+    .btn-blue:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-purple { background: var(--purple-soft); border-color: var(--purple-border); color: var(--purple); }
+    .btn-purple:hover { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .btn-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #b45309; }
+    .btn-amber.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .btn-red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .btn-red:hover { background: var(--red); color: #fff; border-color: var(--red); }
 
-    /* Scenario */
-    .scenario-btn { padding: 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; }
-    .scenario-btn:hover { transform: translateY(-1px); border-color: var(--blue); }
-    .scenario-btn.selected { border-color: var(--blue) !important; background: rgba(59,130,246,0.08) !important; }
-    .scenario-title { font-size: 12px; font-weight: 600; color: var(--fg); }
+    /* Scenarios & Validators */
+    .scenario-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .scenario-btn:hover { border-color: var(--blue-border); background: #fff; }
+    .scenario-btn.selected {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.10);
+    }
+    .scenario-title { font-size: 12.5px; font-weight: 700; color: var(--fg); }
     .scenario-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    /* Canvas area */
-    .canvas-wrap { border-radius: 12px; border: 1px solid var(--border); background: var(--card); overflow: hidden; position: relative; }
-    .canvas-bar { padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-    .canvas-bar span { font-size: 13px; font-weight: 600; }
-    .canvas-bar .btns { display: flex; gap: 8px; }
-    #treeCanvas { display: block; width: 100%; height: 520px; }
-    #stepInfo { position: absolute; bottom: 16px; left: 16px; right: 16px; border-radius: 8px; padding: 10px 14px; background: rgba(24,26,32,0.95); border: 1px solid var(--border); font-size: 12px; display: none; max-height: 200px; overflow-y: auto; }
-    #stepInfo b { color: var(--blue); }
+    .vrow {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px; border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .vdot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 2px #fff; }
+    .vname { font-size: 12.5px; font-weight: 700; min-width: 26px; color: var(--fg); }
+    .vbal { font-size: 11px; color: var(--subtle); font-weight: 600; }
+    .vsel {
+      margin-left: auto; font-size: 12px; font-weight: 600;
+      border-radius: 7px; padding: 3px 8px;
+      border: 1px solid var(--border-strong); background: #ffffff; color: var(--fg);
+      cursor: pointer;
+    }
 
-    /* Step-by-step reasoning */
-    .step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
-    .step-badge { font-size: 10px; font-weight: 800; color: #c084fc; background: rgba(168,85,247,0.15); border-radius: 5px; padding: 2px 7px; flex-shrink: 0; }
-    .step-title { font-size: 13px; font-weight: 700; color: var(--fg); }
-    .step-rule { margin-left: auto; font-size: 10px; color: var(--cyan); white-space: nowrap; }
-    .step-msg { font-size: 12px; color: #60a5fa; margin-bottom: 5px; }
-    .step-why { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    /* Canvas area */
+    .canvas-wrap {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+    .canvas-bar {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .canvas-bar-title { font-size: 13.5px; font-weight: 700; color: var(--fg); }
+    .canvas-bar .btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .canvas-stage { position: relative; background: radial-gradient(circle at 20% 20%, #f8faff 0%, #ffffff 70%); }
+    #treeCanvas { display: block; width: 100%; height: 470px; }
+
+    /* Docked step reasoning panel (never covers canvas nodes!) */
+    #stepInfo {
+      border-top: 1px solid var(--border);
+      padding: 14px 18px;
+      background: var(--surface);
+      font-size: 12.5px;
+      display: none;
+    }
+    .step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .step-badge {
+      font-size: 10.5px; font-weight: 800; color: var(--purple);
+      background: var(--purple-soft); border: 1px solid var(--purple-border);
+      border-radius: 6px; padding: 2px 8px; flex-shrink: 0;
+    }
+    .step-title { font-size: 14px; font-weight: 700; color: var(--fg); }
+    .step-rule {
+      margin-left: auto; font-size: 11px; font-weight: 700; color: var(--cyan);
+      background: var(--cyan-soft); border: 1px solid var(--cyan-border);
+      border-radius: 999px; padding: 2px 10px;
+    }
+    .step-msg { font-size: 12.5px; font-weight: 600; color: var(--blue); margin-bottom: 5px; }
+    .step-why { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
     .step-why b, .step-list b { color: var(--fg); }
-    .step-list { margin: 7px 0 0 16px; font-size: 11px; color: var(--muted); line-height: 1.7; }
-    .step-list li::marker { color: var(--cyan); }
-    .trace-step { border-bottom: 1px solid var(--border); padding: 7px 0; }
+    .step-list { margin: 8px 0 0 18px; font-size: 11.5px; color: var(--muted); line-height: 1.65; }
+    .step-list li::marker { color: var(--blue); }
+
+    /* Trace details */
+    .trace-step { border-bottom: 1px solid var(--border); padding: 8px 0; }
     .trace-step:last-child { border-bottom: none; }
-    .trace-step summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .trace-step summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
     .trace-step summary::-webkit-details-marker { display: none; }
-    .trace-step summary::before { content: '▸'; color: var(--muted); font-size: 10px; width: 10px; }
+    .trace-step summary::before { content: '▸'; color: var(--subtle); font-size: 11px; width: 10px; }
     .trace-step[open] summary::before { content: '▾'; }
+    .trace-num {
+      flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+    }
     .trace-step .trace-title { font-weight: 700; color: var(--fg); }
-    .trace-step.current .trace-title { color: #fbbf24; }
-    .trace-body { padding: 7px 0 2px 40px; font-size: 11px; color: var(--muted); line-height: 1.6; }
-    .trace-body .rule-tag { display: inline-block; font-size: 9px; color: var(--cyan); border: 1px solid rgba(6,182,212,0.4); border-radius: 4px; padding: 1px 6px; margin-bottom: 5px; }
+    .trace-step.current .trace-title { color: var(--blue); }
+    .trace-body { padding: 8px 0 2px 38px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .trace-body .rule-tag {
+      display: inline-block; font-size: 10px; font-weight: 700; color: var(--cyan);
+      background: var(--cyan-soft); border: 1px solid var(--cyan-border);
+      border-radius: 5px; padding: 1px 7px; margin-bottom: 5px;
+    }
     .trace-body b { color: var(--fg); }
-    .trace-body ul { margin: 5px 0 0 16px; }
+    .trace-body ul { margin: 6px 0 0 16px; }
 
     /* Tooltip */
-    .tooltip { position: absolute; pointer-events: none; background: #1e1e2e; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12px; z-index: 100; opacity: 0; transition: opacity 0.15s; max-width: 260px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+    .tooltip {
+      position: absolute; pointer-events: none;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 10px 13px;
+      font-size: 12px; color: var(--fg);
+      z-index: 100; opacity: 0; transition: opacity 0.12s;
+      max-width: 260px; box-shadow: var(--shadow);
+    }
     .tooltip.show { opacity: 1; }
 
-    /* Validator panel */
-    .vrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: var(--bg); }
-    .vdot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
-    .vname { font-size: 12px; font-weight: 600; min-width: 26px; }
-    .vbal { font-size: 11px; color: var(--muted); }
-    .vsel { margin-left: auto; font-size: 12px; border-radius: 6px; padding: 2px 8px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
-
-    /* Weight table */
-    .wcard { border-radius: 8px; padding: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; }
+    /* Weight table & bars */
+    .wcard { border-radius: 10px; padding: 10px; border: 1.5px solid var(--border); background: var(--surface); font-size: 12px; }
     .wcard-head { display: flex; justify-content: space-between; align-items: center; }
     .wcard-voters { color: var(--muted); margin-top: 4px; font-size: 11px; }
 
+    .bar-row { display: grid; grid-template-columns: 70px 1fr 64px; gap: 10px; align-items: center; font-size: 12px; margin-bottom: 10px; }
+    .bar-track { display: flex; height: 20px; border-radius: 6px; background: var(--surface); overflow: hidden; border: 1px solid var(--border); }
+    .bar-seg { height: 100%; transition: width 0.35s ease; border-right: 1px solid rgba(255,255,255,0.5); }
+    .bar-num { text-align: right; color: var(--cyan); font-weight: 700; }
+
     /* Legend */
-    .legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; }
-    .legend-box { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; }
+    .legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+    .legend-box { width: 16px; height: 16px; border-radius: 5px; flex-shrink: 0; }
 
-    /* Algorithm */
-    pre { background: var(--bg); border-radius: 8px; padding: 16px; overflow-x: auto; font-size: 12px; line-height: 1.7; }
-    .key-prop { margin-bottom: 14px; }
-    .key-label { font-weight: 600; font-size: 13px; }
-    .key-text { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    /* Gasper tab */
-    .gasper-card { padding: 20px; }
-    .gasper-card h3 { font-size: 13px; }
+    /* Code blocks */
+    pre {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #1e293b;
+      font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+    }
+    .key-prop { padding: 10px 12px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 10px; }
+    .key-prop:last-child { margin-bottom: 0; }
+    .key-label { font-weight: 700; font-size: 13px; }
+    .key-text { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     /* Attack tag */
-    .attack-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; background: rgba(239,68,68,0.1); color: var(--red); margin-right: 8px; }
+    .attack-tag {
+      display: inline-block; padding: 3px 9px; border-radius: 6px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
+      background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border);
+      margin-right: 8px;
+    }
     .attack-title { display: flex; align-items: center; margin-bottom: 12px; }
-    .attack-title h3 { margin-bottom: 0; }
+    .attack-title h3 { margin-bottom: 0; font-size: 15px; }
+    .svg-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
 
-    /* Overview / explainer */
-    .hero { border-radius: 14px; border: 1px solid rgba(59,130,246,0.35); background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(168,85,247,0.08)); padding: 24px; }
-    .hero h2 { text-align: left; font-size: 23px; }
-    .hero p { font-size: 13px; color: var(--muted); line-height: 1.75; margin-top: 10px; max-width: 960px; }
-    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
-    .stat-val { font-size: 20px; font-weight: 800; }
-    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 3px; letter-spacing: 0.04em; text-transform: uppercase; }
-    .def-row { display: grid; grid-template-columns: 126px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    /* Overview / Hero / Step flow */
+    .hero {
+      border-radius: 16px;
+      border: 1px solid var(--blue-border);
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 55%, #ecfeff 100%);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero h2 { text-align: left; font-size: 24px; color: #0f172a; }
+    .hero p { font-size: 13.5px; color: #334155; line-height: 1.7; margin-top: 10px; max-width: 980px; }
+
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .stat-lbl { font-size: 11px; color: var(--subtle); margin-top: 3px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .cycle-step {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px; position: relative;
+    }
+    .cycle-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--blue); color: #fff; font-size: 12px; font-weight: 800;
+      margin-bottom: 7px;
+    }
+    .cycle-title { font-size: 13px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
+    .cycle-desc { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+    .def-row { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
     .def-row:last-child { border-bottom: none; }
-    .def-term { font-weight: 700; color: var(--cyan); }
+    .def-term { font-weight: 700; color: var(--blue); }
     .def-desc { color: var(--muted); line-height: 1.55; }
     .diagram { width: 100%; height: auto; display: block; }
-    .note { border-left: 3px solid var(--blue); background: rgba(59,130,246,0.06); padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 12px; color: var(--muted); line-height: 1.65; }
-    .note-purple { border-color: var(--purple); background: rgba(168,85,247,0.06); }
-    .note-emerald { border-color: var(--emerald); background: rgba(16,185,129,0.06); }
+
+    .note {
+      border-left: 4px solid var(--blue);
+      background: var(--blue-soft);
+      padding: 11px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.65;
+    }
+    .note-purple { border-color: var(--purple); background: var(--purple-soft); }
+    .note-emerald { border-color: var(--emerald); background: var(--emerald-soft); }
     .note b, .note strong { color: var(--fg); }
 
     /* Comparison tables */
-    table.cmp { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.cmp th, table.cmp td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
-    table.cmp th { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.cmp th, table.cmp td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; color: var(--muted); }
+    table.cmp th { color: var(--fg); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface); }
+    table.cmp td:first-child { font-weight: 700; color: var(--fg); }
     table.cmp tr:last-child td { border-bottom: none; }
-
-    /* Weight bars & decision trace */
-    .bar-row { display: grid; grid-template-columns: 62px 1fr 60px; gap: 10px; align-items: center; font-size: 11px; margin-bottom: 9px; }
-    .bar-track { display: flex; height: 17px; border-radius: 5px; background: var(--bg); overflow: hidden; border: 1px solid var(--border); }
-    .bar-seg { height: 100%; transition: width 0.35s ease; min-width: 0; }
-    .bar-num { text-align: right; color: var(--cyan); font-weight: 700; }
-    .trace-item { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
-    .trace-item:last-child { border-bottom: none; }
-    .trace-num { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: rgba(59,130,246,0.15); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
-    .trace-msg { line-height: 1.55; color: var(--muted); }
-    .trace-msg b { color: var(--fg); }
 
     /* Threshold gauge */
     .gauge-wrap { padding: 6px 0; }
-    .gauge { height: 22px; border-radius: 6px; overflow: hidden; position: relative; background: var(--bg); border: 1px solid var(--border); }
-    .gauge-fill { height: 100%; transition: width 0.25s ease; background: linear-gradient(90deg, var(--blue), var(--purple)); }
-    .gauge-marker { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--amber); }
-    .gauge-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 6px; }
-    input[type=range] { width: 100%; accent-color: var(--blue); }
-    .verdict { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; line-height: 1.5; }
+    .gauge { height: 24px; border-radius: 8px; overflow: hidden; position: relative; background: var(--surface); border: 1px solid var(--border-strong); }
+    .gauge-fill { height: 100%; transition: width 0.25s ease; }
+    .gauge-marker { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--amber); border-radius: 2px; }
+    .gauge-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--subtle); margin-top: 6px; }
+    input[type=range] { width: 100%; accent-color: var(--blue); cursor: pointer; margin-bottom: 8px; }
+    .verdict { margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.5; border: 1px solid transparent; }
 
-    /* Misc */
+    /* Helpers */
     .space-y > * + * { margin-top: 8px; }
     .space-y-lg > * + * { margin-top: 16px; }
     .mb { margin-bottom: 16px; }
     .mt { margin-top: 16px; }
     .text-center { text-align: center; }
-    .flex-center { display: flex; align-items: center; justify-content: center; gap: 12px; }
-    .small { font-size: 12px; }
-    .xsmall { font-size: 11px; }
-    .mono { font-family: 'SF Mono', 'Fira Code', monospace; }
-    .c-blue { color: #60a5fa; }
-    .c-amber { color: #fbbf24; }
+    .small { font-size: 12.5px; }
+    .xsmall { font-size: 12px; }
+    .mono { font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace; }
+    .c-blue { color: var(--blue); }
+    .c-amber { color: #b45309; }
     .c-emerald { color: var(--emerald); }
-    .c-purple { color: #c084fc; }
+    .c-purple { color: var(--purple); }
     .c-cyan { color: var(--cyan); }
     .c-red { color: var(--red); }
     .c-muted { color: var(--muted); }
     .c-fg { color: var(--fg); }
     .bold { font-weight: 700; }
-    footer { border-top: 1px solid var(--border); padding: 16px 0; margin-top: 32px; text-align: center; font-size: 12px; color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      padding: 18px 0;
+      margin-top: 36px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="container">
-      <h1>Gasper — LMD-GHOST Fork Choice</h1>
-      <p>Interactive visualization of Ethereum's consensus core — fork choice, finality, and adversarial defenses</p>
+    <div class="container header-inner">
+      <div>
+        <h1><span class="logo-badge">Ξ</span> Gasper — LMD-GHOST Fork Choice</h1>
+        <p>Interactive light-mode visualization of Ethereum's consensus core: fork choice, finality, and adversarial defenses</p>
+      </div>
+      <div class="spec-pill">
+        <span class="spec-dot"></span>
+        Mainnet Spec: 12s Slot · 32 Slots/Epoch · ⅔ Finality
+      </div>
     </div>
   </header>
 
   <div class="container">
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('overview')">📖 Overview</button>
-      <button class="tab-btn" onclick="switchTab('interactive')">🌳 Interactive Fork Tree</button>
-      <button class="tab-btn" onclick="switchTab('algorithm')">📐 Algorithm Step-by-Step</button>
-      <button class="tab-btn" onclick="switchTab('gasper')">🏛️ Gasper = GHOST + Casper</button>
-      <button class="tab-btn" onclick="switchTab('attacks')">⚔️ Attack Scenarios</button>
+    <div class="tabs-wrap" role="tablist">
+      <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview', this)">📖 Overview</button>
+      <button class="tab-btn" data-tab="interactive" onclick="switchTab('interactive', this)">🌳 Interactive Fork Tree</button>
+      <button class="tab-btn" data-tab="algorithm" onclick="switchTab('algorithm', this)">📐 Algorithm Step-by-Step</button>
+      <button class="tab-btn" data-tab="gasper" onclick="switchTab('gasper', this)">🏛️ Gasper = GHOST + Casper</button>
+      <button class="tab-btn" data-tab="attacks" onclick="switchTab('attacks', this)">⚔️ Attack Scenarios</button>
     </div>
   </div>
 
@@ -217,117 +452,167 @@
     <!-- ===== TAB 0: OVERVIEW ===== -->
     <div id="tab-overview" class="tab-pane active">
       <div class="hero mb">
-        <h2>How Ethereum Agrees on a Single Chain</h2>
+        <h2>How Ethereum Agrees on a Single Canonical Chain</h2>
         <p>
-          Ethereum does not use a simple "longest chain wins" rule. It uses <strong class="c-fg">Gasper</strong>, a consensus
-          protocol built from two cooperating pieces: <strong class="c-blue">LMD-GHOST</strong>, the fork-choice rule that
-          selects the canonical head every 12 seconds, and <strong class="c-purple">Casper FFG</strong>, the finality gadget
-          that makes checkpoints economically irreversible every ~6.4 minutes. Validators express their view of the chain
-          with <strong class="c-fg">attestations</strong> — signed votes that simultaneously feed both mechanisms.
+          Ethereum does not use Bitcoin's "longest chain wins" rule. It uses <strong>Gasper</strong>, a consensus protocol combining two cooperating mechanisms:
+          <strong class="c-blue">LMD-GHOST</strong> (the fork-choice rule picking the canonical head every <strong>12 seconds</strong>) and
+          <strong class="c-purple">Casper FFG</strong> (the finality gadget locking checkpoints economically every <strong>~6.4 minutes</strong>).
+          Every validator broadcasts <strong>attestations</strong> — signed messages that simultaneously power both rules.
         </p>
       </div>
 
       <div class="grid-4col mb">
-        <div class="stat"><div class="stat-val c-blue">12 s</div><div class="stat-lbl">One slot</div></div>
-        <div class="stat"><div class="stat-val c-purple">32</div><div class="stat-lbl">Slots per epoch</div></div>
-        <div class="stat"><div class="stat-val c-emerald">~6.4 min</div><div class="stat-lbl">One epoch</div></div>
-        <div class="stat"><div class="stat-val c-amber">⅔</div><div class="stat-lbl">Supermajority</div></div>
+        <div class="stat"><div class="stat-val c-blue">12 s</div><div class="stat-lbl">1 Slot (Block Opportunity)</div></div>
+        <div class="stat"><div class="stat-val c-purple">32</div><div class="stat-lbl">Slots per Epoch</div></div>
+        <div class="stat"><div class="stat-val c-emerald">~6.4 min</div><div class="stat-lbl">1 Epoch (~12.8m Finality)</div></div>
+        <div class="stat"><div class="stat-val c-amber">⅔ (66.7%)</div><div class="stat-lbl">FFG Supermajority</div></div>
       </div>
 
       <div class="grid-2col mb">
         <div class="card">
-          <h3>🏗️ Where Gasper Sits</h3>
-          <p class="xsmall c-muted mb">The consensus layer decides which block is canonical; the execution layer executes it.</p>
-          <svg viewBox="0 0 460 290" class="diagram">
-            <defs><marker id="ov" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="var(--muted)"/></marker></defs>
-            <rect x="55" y="14" width="350" height="50" rx="9" fill="rgba(16,185,129,0.09)" stroke="var(--emerald)" stroke-width="1.5"/>
-            <text x="230" y="35" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">EXECUTION LAYER</text>
-            <text x="230" y="52" text-anchor="middle" fill="var(--muted)" font-size="9">EVM · transactions · state root</text>
-            <line x1="230" y1="64" x2="230" y2="88" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ov)"/>
-            <text x="240" y="80" fill="var(--muted)" font-size="8">head / safe / finalized</text>
-            <rect x="30" y="92" width="400" height="108" rx="10" fill="rgba(59,130,246,0.05)" stroke="var(--blue)" stroke-width="1.5"/>
-            <text x="230" y="112" text-anchor="middle" fill="#60a5fa" font-size="11" font-weight="700">CONSENSUS LAYER — GASPER</text>
-            <rect x="55" y="126" width="168" height="58" rx="8" fill="rgba(59,130,246,0.13)" stroke="var(--blue)"/>
-            <text x="139" y="147" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="700">LMD-GHOST</text>
-            <text x="139" y="163" text-anchor="middle" fill="var(--muted)" font-size="8">fork choice · every slot</text>
-            <text x="139" y="176" text-anchor="middle" fill="var(--muted)" font-size="8">→ canonical head</text>
-            <rect x="237" y="126" width="168" height="58" rx="8" fill="rgba(168,85,247,0.13)" stroke="var(--purple)"/>
-            <text x="321" y="147" text-anchor="middle" fill="#c084fc" font-size="10" font-weight="700">CASPER FFG</text>
-            <text x="321" y="163" text-anchor="middle" fill="var(--muted)" font-size="8">finality · every epoch</text>
-            <text x="321" y="176" text-anchor="middle" fill="var(--muted)" font-size="8">→ justified / finalized</text>
-            <line x1="230" y1="200" x2="230" y2="224" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ov)"/>
-            <rect x="75" y="228" width="310" height="46" rx="9" fill="rgba(6,182,212,0.08)" stroke="var(--cyan)"/>
-            <text x="230" y="247" text-anchor="middle" fill="var(--cyan)" font-size="10" font-weight="700">VALIDATOR ATTESTATIONS</text>
-            <text x="230" y="264" text-anchor="middle" fill="var(--muted)" font-size="9">signed votes broadcast by the beacon committee</text>
+          <h3>🏗️ Architecture: Where Gasper Sits</h3>
+          <p class="xsmall c-muted mb">The Consensus Layer chooses the canonical chain; the Execution Layer runs EVM transactions inside it.</p>
+          <svg viewBox="0 0 480 300" class="diagram">
+            <defs>
+              <marker id="ov" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#475569"/>
+              </marker>
+              <marker id="ov-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#2563eb"/>
+              </marker>
+            </defs>
+            <rect x="50" y="14" width="380" height="58" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="240" y="37" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">EXECUTION LAYER (Geth / Reth / Besu / Nethermind)</text>
+            <text x="240" y="56" text-anchor="middle" fill="#047857" font-size="10.5">EVM execution · Mempool · State Trie · Executes canonical payloads</text>
+
+            <line x1="240" y1="98" x2="240" y2="74" stroke="#059669" stroke-width="2" marker-end="url(#ov)"/>
+            <rect x="132" y="75" width="216" height="18" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="240" y="88" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">Engine API: head / safe / finalized</text>
+
+            <rect x="24" y="102" width="432" height="118" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="240" y="123" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">CONSENSUS LAYER — GASPER (Prysm / Lighthouse / Teku)</text>
+
+            <rect x="44" y="136" width="184" height="68" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="136" y="157" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800">LMD-GHOST</text>
+            <text x="136" y="175" text-anchor="middle" fill="#475569" font-size="10">Fork choice · Runs every 12s slot</text>
+            <text x="136" y="191" text-anchor="middle" fill="#2563eb" font-size="10" font-weight="700">⟹ Canonical HEAD (Liveness)</text>
+
+            <rect x="252" y="136" width="184" height="68" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="344" y="157" text-anchor="middle" fill="#6d28d9" font-size="11.5" font-weight="800">CASPER FFG</text>
+            <text x="344" y="175" text-anchor="middle" fill="#475569" font-size="10">Finality gadget · Every 32-slot epoch</text>
+            <text x="344" y="191" text-anchor="middle" fill="#7c3aed" font-size="10" font-weight="700">⟹ Finalized Checkpoints (Safety)</text>
+
+            <line x1="240" y1="242" x2="240" y2="220" stroke="#0891b2" stroke-width="2" marker-end="url(#ov-blue)"/>
+            <rect x="56" y="244" width="368" height="46" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="1.8"/>
+            <text x="240" y="264" text-anchor="middle" fill="#0e7490" font-size="11.5" font-weight="800">VALIDATOR ATTESTATIONS (BLS12-381)</text>
+            <text x="240" y="280" text-anchor="middle" fill="#155e75" font-size="10">Signed votes from 1/32 of validators per slot across 64 subnets</text>
           </svg>
         </div>
+
         <div class="card">
-          <h3>✉️ One Attestation, Two Jobs</h3>
-          <p class="xsmall c-muted mb">A single signed message carries the data both protocols need.</p>
-          <svg viewBox="0 0 460 290" class="diagram">
-            <defs><marker id="ov2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="var(--muted)"/></marker></defs>
-            <rect x="125" y="10" width="210" height="48" rx="9" fill="var(--bg)" stroke="var(--cyan)" stroke-width="2"/>
-            <text x="230" y="30" text-anchor="middle" fill="var(--cyan)" font-size="11" font-weight="700">ATTESTATION</text>
-            <text x="230" y="47" text-anchor="middle" fill="var(--muted)" font-size="9">slot · committee · BLS signature</text>
-            <line x1="190" y1="58" x2="110" y2="100" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#ov2)"/>
-            <line x1="270" y1="58" x2="350" y2="100" stroke="var(--purple)" stroke-width="1.5" marker-end="url(#ov2)"/>
-            <rect x="20" y="104" width="185" height="70" rx="9" fill="rgba(59,130,246,0.08)" stroke="var(--blue)"/>
-            <text x="112" y="125" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="700">HEAD VOTE</text>
-            <text x="112" y="142" text-anchor="middle" fill="var(--muted)" font-size="9">beacon_block_root</text>
-            <text x="112" y="159" text-anchor="middle" fill="var(--muted)" font-size="9">"this is the best block I see"</text>
-            <rect x="255" y="104" width="185" height="70" rx="9" fill="rgba(168,85,247,0.08)" stroke="var(--purple)"/>
-            <text x="347" y="125" text-anchor="middle" fill="#c084fc" font-size="10" font-weight="700">FFG VOTE</text>
-            <text x="347" y="142" text-anchor="middle" fill="var(--muted)" font-size="9">source → target</text>
-            <text x="347" y="159" text-anchor="middle" fill="var(--muted)" font-size="9">"justify this checkpoint pair"</text>
-            <line x1="112" y1="174" x2="112" y2="206" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#ov2)"/>
-            <line x1="347" y1="174" x2="347" y2="206" stroke="var(--purple)" stroke-width="1.5" marker-end="url(#ov2)"/>
-            <rect x="20" y="210" width="185" height="60" rx="9" fill="rgba(59,130,246,0.14)" stroke="var(--blue)"/>
-            <text x="112" y="232" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="700">GHOST WEIGHT</text>
-            <text x="112" y="250" text-anchor="middle" fill="var(--muted)" font-size="9">heaviest subtree → HEAD</text>
-            <rect x="255" y="210" width="185" height="60" rx="9" fill="rgba(168,85,247,0.14)" stroke="var(--purple)"/>
-            <text x="347" y="232" text-anchor="middle" fill="#c084fc" font-size="10" font-weight="700">LINK TALLY</text>
-            <text x="347" y="250" text-anchor="middle" fill="var(--muted)" font-size="9">≥⅔ → justified / finalized</text>
+          <h3>✉️ One Attestation, Two Simultaneous Votes</h3>
+          <p class="xsmall c-muted mb">A single BLS-signed message supplies both the slot head vote and the epoch finality link.</p>
+          <svg viewBox="0 0 480 300" class="diagram">
+            <defs>
+              <marker id="ov-b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#2563eb"/></marker>
+              <marker id="ov-p" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#7c3aed"/></marker>
+            </defs>
+            <rect x="115" y="12" width="250" height="54" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+            <text x="240" y="34" text-anchor="middle" fill="#0e7490" font-size="12" font-weight="800">ATTESTATION MESSAGE</text>
+            <text x="240" y="52" text-anchor="middle" fill="#155e75" font-size="10">slot · committee index · aggregate BLS signature</text>
+
+            <path d="M 190 66 L 125 104" stroke="#2563eb" stroke-width="2" marker-end="url(#ov-b)"/>
+            <path d="M 290 66 L 355 104" stroke="#7c3aed" stroke-width="2" marker-end="url(#ov-p)"/>
+
+            <rect x="20" y="108" width="202" height="78" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="121" y="131" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800">HEAD VOTE (GHOST)</text>
+            <text x="121" y="150" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="600">beacon_block_root</text>
+            <text x="121" y="168" text-anchor="middle" fill="#475569" font-size="10">"This block is the best tip I see"</text>
+
+            <rect x="258" y="108" width="202" height="78" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+            <text x="359" y="131" text-anchor="middle" fill="#6d28d9" font-size="11.5" font-weight="800">FFG VOTE (CASPER)</text>
+            <text x="359" y="150" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="600">source → target checkpoints</text>
+            <text x="359" y="168" text-anchor="middle" fill="#475569" font-size="10">"Justify this epoch boundary pair"</text>
+
+            <line x1="121" y1="186" x2="121" y2="218" stroke="#2563eb" stroke-width="2" marker-end="url(#ov-b)"/>
+            <line x1="359" y1="186" x2="359" y2="218" stroke="#7c3aed" stroke-width="2" marker-end="url(#ov-p)"/>
+
+            <rect x="20" y="222" width="202" height="62" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="121" y="245" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">SUBTREE WEIGHT</text>
+            <text x="121" y="264" text-anchor="middle" fill="#1e3a8a" font-size="10">Latest votes sum upward → HEAD</text>
+
+            <rect x="258" y="222" width="202" height="62" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+            <text x="359" y="245" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">SUPERMAJORITY TALLY</text>
+            <text x="359" y="264" text-anchor="middle" fill="#4c1d95" font-size="10">≥⅔ link → Justified & Finalized</text>
           </svg>
+        </div>
+      </div>
+
+      <div class="card mb">
+        <h3>🔁 End-to-End Consensus Cycle (Every 12s Slot → Every 32-Slot Epoch)</h3>
+        <div class="grid-5col mt" style="margin-top:10px;">
+          <div class="cycle-step">
+            <div class="cycle-num">1</div>
+            <div class="cycle-title">Propose (t = 0s)</div>
+            <div class="cycle-desc">One RANDAO-selected proposer builds a block atop the current LMD-GHOST HEAD.</div>
+          </div>
+          <div class="cycle-step">
+            <div class="cycle-num" style="background:var(--cyan);">2</div>
+            <div class="cycle-title">Attest (t = 4s)</div>
+            <div class="cycle-desc">1/32 of validators sign a head vote + FFG checkpoint link; aggregators pack signatures by 8s.</div>
+          </div>
+          <div class="cycle-step">
+            <div class="cycle-num" style="background:#4f46e5;">3</div>
+            <div class="cycle-title">Fork Choice (LMD)</div>
+            <div class="cycle-desc">Every node updates each validator's <em>latest</em> attestation and walks to the heaviest leaf.</div>
+          </div>
+          <div class="cycle-step">
+            <div class="cycle-num" style="background:var(--purple);">4</div>
+            <div class="cycle-title">Finalize (Epoch)</div>
+            <div class="cycle-desc">At epoch boundaries, ≥⅔ FFG links justify the target and finalize its consecutive parent.</div>
+          </div>
+          <div class="cycle-step">
+            <div class="cycle-num" style="background:var(--emerald);">5</div>
+            <div class="cycle-title">Engine Hand-Off</div>
+            <div class="cycle-desc">Beacon node notifies EL of <code>head</code>, <code>safe</code> (FCR/justified), and <code>finalized</code> hashes.</div>
+          </div>
         </div>
       </div>
 
       <div class="grid-2col">
         <div class="card">
-          <h3>📚 Vocabulary</h3>
-          <div class="def-row"><div class="def-term">Slot</div><div class="def-desc">A 12-second opportunity for one proposer to propose a block. Skipped slots are allowed.</div></div>
-          <div class="def-row"><div class="def-term">Epoch</div><div class="def-desc">A group of 32 slots (~6.4 min). Checkpoints are the first block of an epoch and FFG is evaluated at epoch boundaries.</div></div>
-          <div class="def-row"><div class="def-term">Attestation</div><div class="def-desc">A validator's signed vote. It carries both a head vote (for GHOST) and a source→target vote (for Casper FFG).</div></div>
-          <div class="def-row"><div class="def-term">Committee</div><div class="def-desc">A randomly assigned subset of validators that attests in a given slot; assignments rotate over epochs.</div></div>
-          <div class="def-row"><div class="def-term">Effective balance</div><div class="def-desc">The stake counted for voting weight, capped at 32 ETH. Larger deposits do not vote proportionally more.</div></div>
-          <div class="def-row"><div class="def-term">Justified</div><div class="def-desc">A checkpoint backed by a supermajority (≥⅔) of attesting stake. It is the starting point for GHOST.</div></div>
-          <div class="def-row"><div class="def-term">Finalized</div><div class="def-desc">A justified checkpoint whose immediate child is also justified. Reverting it would require slashing ≥⅓ of stake.</div></div>
-          <div class="def-row"><div class="def-term">HEAD</div><div class="def-desc">The tip of the chain chosen by LMD-GHOST from the latest justified checkpoint. It is not the same as finalized.</div></div>
-          <div class="def-row"><div class="def-term">Supermajority link</div><div class="def-desc">A source→target attestation link supported by ≥⅔ of total active balance; the building block of finality.</div></div>
+          <h3>📚 Core Vocabulary</h3>
+          <div class="def-row"><div class="def-term">Slot (12s)</div><div class="def-desc">Single block-production window; skipped/empty slots are valid if a proposer is offline.</div></div>
+          <div class="def-row"><div class="def-term">Epoch (32 slots)</div><div class="def-desc">~6.4 minutes; Casper FFG evaluates justification &amp; finalization at epoch boundaries.</div></div>
+          <div class="def-row"><div class="def-term">Effective balance</div><div class="def-desc">Stake weight used for voting (32 ETH legacy cap; up to 2,048 ETH MaxEB post-Electra with <code>0x02</code>).</div></div>
+          <div class="def-row"><div class="def-term">Justified</div><div class="def-desc">Checkpoint backed by ≥⅔ of active balance. LMD-GHOST always anchors its walk here.</div></div>
+          <div class="def-row"><div class="def-term">Finalized</div><div class="def-desc">A justified checkpoint whose immediate next-epoch child is also justified (~12.8–16m).</div></div>
+          <div class="def-row"><div class="def-term">HEAD</div><div class="def-desc">Current canonical tip from LMD-GHOST. Can still reorg until finalized (unless confirmed via FCR).</div></div>
         </div>
         <div class="space-y-lg">
-          <div class="card">
-            <h3>🔁 The Cycle, End to End</h3>
-            <div class="trace-item"><div class="trace-num">1</div><div class="trace-msg"><b>Propose.</b> One proposer per slot builds a block on top of the chain head computed by GHOST.</div></div>
-            <div class="trace-item"><div class="trace-num">2</div><div class="trace-msg"><b>Attest.</b> Committees vote for that block (head vote) and for a checkpoint pair (FFG vote). Attestations are usually included in the next slot.</div></div>
-            <div class="trace-item"><div class="trace-num">3</div><div class="trace-msg"><b>Fork choice.</b> Every node re-runs LMD-GHOST using only each validator's <em>latest</em> message, producing a new HEAD.</div></div>
-            <div class="trace-item"><div class="trace-num">4</div><div class="trace-msg"><b>Finalize.</b> At the next epoch boundary, Casper FFG tallies links. With ≥⅔ support, a checkpoint becomes justified; the parent of a justified child becomes finalized.</div></div>
-            <div class="trace-item"><div class="trace-num">5</div><div class="trace-msg"><b>Hand off.</b> The consensus layer sends <code class="mono">head</code>, <code class="mono">safe</code> and <code class="mono">finalized</code> to the execution client via <code class="mono">engine_forkchoiceUpdatedV3</code>.</div></div>
-          </div>
           <div class="note note-emerald">
-            <strong>Two different guarantees.</strong> LMD-GHOST provides <strong>liveness</strong> — there is always a head, even during heavy network delay. Casper FFG provides <strong>safety</strong> — once finalized, a block cannot be reverted without an attacker being slashed for at least 1/3 of total stake.
+            <strong>Complementary Guarantees: Liveness vs. Safety.</strong><br>
+            • <strong>LMD-GHOST provides liveness:</strong> even if &gt;⅓ of validators go offline, the chain keeps picking a best live HEAD every 12 seconds.<br>
+            • <strong>Casper FFG provides safety:</strong> once finalized, reverting history requires equivocating and burning at least <strong>⅓ of all staked ETH</strong>.
           </div>
           <div class="note note-purple">
-            <strong>Why "latest message driven"?</strong> If old attestations kept counting, a validator could vote for two branches and effectively double-vote forever. LMD keeps only the newest vote per validator, which makes equivocation detectable and slashable.
+            <strong>Why "Latest Message Driven" (LMD)?</strong><br>
+            Counting every historical attestation would let validators accumulate weight on multiple branches forever. Keeping only each validator's <em>most recent</em> vote ensures one validator = one active weight unit, while conflicting votes in the same epoch trigger slashing.
+          </div>
+          <div class="note">
+            <strong>Fast Confirmation Rule (FCR — Non-HF Enhancement).</strong><br>
+            Modern clients (Prysm, Lighthouse) can also evaluate real-time intra-slot weight to mark blocks <code>safe</code> in <strong>~1 slot (~13s)</strong> whenever synchrony holds and adversarial stake is &lt;25%.
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ===== TAB 1: INTERACTIVE ===== -->
+    <!-- ===== TAB 1: INTERACTIVE FORK TREE ===== -->
     <div id="tab-interactive" class="tab-pane">
       <div class="note mb">
-        <strong>How to read this tree.</strong> Each circle is a block; time flows left to right by slot. Cyan dots are validator votes attached to the block they vote for. GHOST starts at the justified checkpoint and, at every fork, follows the child whose <em>entire subtree</em> holds the most attestation weight. Change a vote in the sidebar and watch the head move.
+        <strong>How to interact:</strong> Time flows left-to-right by slot. Colored chips next to blocks show each validator's <em>latest</em> vote; cyan weights show total subtree ETH (including descendant votes). The dashed purple line marks Casper FFG's <strong>Justified Root</strong> where GHOST starts. Click any block on the canvas or change dropdowns to test vote flips and Proposer Boost!
       </div>
+
       <div class="grid-main">
         <!-- Sidebar -->
         <div class="space-y-lg">
@@ -337,38 +622,42 @@
           </div>
           <div class="card">
             <h3>🗳️ Validator Votes</h3>
-            <p class="xsmall c-muted mb">Click a validator's dropdown to change its vote. GHOST re-runs automatically.</p>
+            <p class="xsmall c-muted mb">Switch any validator's target block to watch subtree weights and HEAD update live.</p>
             <div class="space-y" id="validatorPanel"></div>
           </div>
           <div class="card">
-            <h3>Legend</h3>
-            <div class="legend-row"><div class="legend-box" style="border:2px solid var(--emerald);background:rgba(16,185,129,0.15);"></div> Finalized</div>
-            <div class="legend-row"><div class="legend-box" style="border:2px solid var(--purple);background:rgba(168,85,247,0.15);"></div> Justified</div>
-            <div class="legend-row"><div class="legend-box" style="border:2px solid var(--blue);background:rgba(59,130,246,0.3);"></div> GHOST path</div>
-            <div class="legend-row"><div class="legend-box" style="border:2px solid var(--amber);"></div> HEAD</div>
-            <div class="legend-row"><div class="legend-box" style="background:var(--border);"></div> Non-canonical</div>
-            <div class="legend-row"><span class="c-cyan bold">●</span> Validator vote</div>
+            <h3>🎨 Visual Legend</h3>
+            <div class="legend-row"><div class="legend-box" style="border:2px solid var(--emerald);background:var(--emerald-soft);"></div> Finalized checkpoint</div>
+            <div class="legend-row"><div class="legend-box" style="border:2px solid var(--purple);background:var(--purple-soft);"></div> Justified anchor (GHOST start)</div>
+            <div class="legend-row"><div class="legend-box" style="border:2.5px solid var(--blue);background:var(--blue-soft);"></div> Chosen GHOST path</div>
+            <div class="legend-row"><div class="legend-box" style="border:2.5px solid var(--amber);background:var(--amber-soft);"></div> HEAD ★ (canonical tip)</div>
+            <div class="legend-row"><div class="legend-box" style="border:1.5px solid var(--border-strong);background:#f1f5f9;"></div> Non-canonical / orphaned fork</div>
+            <div class="legend-row"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--cyan);"></span> Validator's latest vote chip</div>
           </div>
         </div>
 
-        <!-- Main canvas -->
+        <!-- Main Canvas -->
         <div>
           <div class="canvas-wrap">
             <div class="canvas-bar">
-              <span id="canvasTitle">Fork Tree</span>
+              <span class="canvas-bar-title" id="canvasTitle">Fork Tree</span>
               <div class="btns">
+                <button class="btn btn-amber" id="boostBtn" onclick="toggleBoost()">⚡ Proposer Boost: OFF</button>
                 <button class="btn btn-blue" onclick="runGHOST()">▶ Run GHOST</button>
                 <button class="btn btn-purple" onclick="stepGHOST()">⏭ Step</button>
                 <button class="btn btn-red" onclick="resetGHOST()">↺ Reset</button>
               </div>
             </div>
-            <canvas id="treeCanvas"></canvas>
-            <div id="tooltip" class="tooltip"></div>
+            <div class="canvas-stage">
+              <canvas id="treeCanvas"></canvas>
+              <div id="tooltip" class="tooltip"></div>
+            </div>
             <div id="stepInfo"><span id="stepText"></span></div>
           </div>
+
           <div class="card mt">
-            <h3>📊 Subtree Weights</h3>
-            <p class="xsmall c-muted mb">Per-block totals and the validators contributing to them. Weight includes votes for all descendants.</p>
+            <h3>📊 Subtree Weights (Per Block)</h3>
+            <p class="xsmall c-muted mb">Each block's weight equals its own votes plus all votes on its descendants. Click any card below to inspect.</p>
             <div class="grid-4col" id="weightTable"></div>
           </div>
         </div>
@@ -376,13 +665,13 @@
 
       <div class="grid-2col mt">
         <div class="card">
-          <h3>📈 Vote Composition</h3>
-          <p class="xsmall c-muted mb">Each segment is one validator's effective balance (32 ETH). Bars are scaled to the heaviest subtree so you can compare branches at a glance.</p>
+          <h3>📈 Vote Composition by Branch</h3>
+          <p class="xsmall c-muted mb">Stacked ETH per block (including inherited descendant votes and optional Proposer Boost).</p>
           <div id="weightChart"></div>
         </div>
         <div class="card">
-          <h3>🧭 GHOST Decision Trace + Reasoning</h3>
-          <p class="xsmall c-muted mb">The greedy walk from the justified root to the head. Expand each step to see <b>why</b> GHOST made that choice — which votes count, how weights are summed, and what the rule forbids. Use <b>Step</b> to advance.</p>
+          <h3>🧭 Greedy Decision Trace + Reasoning</h3>
+          <p class="xsmall c-muted mb">Step-by-step walk from the justified root to HEAD. Click <b>⏭ Step</b> above to advance one fork comparison at a time.</p>
           <div id="tracePanel"></div>
         </div>
       </div>
@@ -391,473 +680,552 @@
     <!-- ===== TAB 2: ALGORITHM ===== -->
     <div id="tab-algorithm" class="tab-pane">
       <div class="note mb">
-        <strong>Read this first.</strong> LMD-GHOST is deliberately simple: start at the latest justified checkpoint, look at the direct children of the current block, and keep the one with the largest subtree weight. "Subtree weight" means the sum of effective balances of validators whose <em>latest</em> attestation points anywhere inside that child's subtree. Repeat until you reach a leaf.
+        <strong>Core intuition:</strong> LMD-GHOST starts at the latest justified checkpoint, inspects only its direct children, and greedily picks the child whose <em>entire subtree</em> carries the highest effective-balance weight from validators' latest votes. It never backtracks once a branch loses.
       </div>
+
       <div class="grid-2col">
         <div class="card">
-          <h3>LMD-GHOST Pseudocode</h3>
-          <pre><code><span class="c-purple">def</span> <span class="c-blue">get_head</span>(store):
-    <span class="c-muted"># Start from the justified checkpoint</span>
-    head = store.<span class="c-emerald">justified_checkpoint</span>.root
+          <h3>📐 LMD-GHOST Pseudocode</h3>
+          <pre><code><span class="c-purple bold">def</span> <span class="c-blue bold">get_head</span>(store):
+    <span class="c-muted"># 1. Start from Casper FFG's latest justified block</span>
+    head = store.<span class="c-emerald bold">justified_checkpoint</span>.root
 
-    <span class="c-purple">while</span> <span class="c-blue">True</span>:
+    <span class="c-purple bold">while</span> <span class="c-blue">True</span>:
         children = <span class="c-blue">get_children</span>(head)
-        <span class="c-purple">if</span> len(children) == <span class="c-amber">0</span>:
-            <span class="c-purple">return</span> head  <span class="c-muted"># leaf = head</span>
+        <span class="c-purple bold">if</span> len(children) == <span class="c-amber">0</span>:
+            <span class="c-purple bold">return</span> head  <span class="c-muted"># leaf reached = canonical HEAD</span>
 
-        <span class="c-muted"># For each child, sum weights</span>
-        <span class="c-muted"># of validators whose LATEST</span>
-        <span class="c-muted"># attestation is in that subtree</span>
+        <span class="c-muted"># 2. Pick child with max subtree weight (+ tie-break by hash)</span>
         head = <span class="c-blue">max</span>(
             children,
-            key=<span class="c-purple">lambda</span> c: <span class="c-blue">get_weight</span>(c)
+            key=<span class="c-purple bold">lambda</span> c: (<span class="c-blue bold">get_weight</span>(c), c.root)
         )
 
-<span class="c-purple">def</span> <span class="c-blue">get_weight</span>(block):
-    <span class="c-muted"># Sum effective_balance of validators</span>
-    <span class="c-muted"># whose latest attestation targets a</span>
-    <span class="c-muted"># descendant of block (or itself)</span>
+<span class="c-purple bold">def</span> <span class="c-blue bold">get_weight</span>(block):
+    <span class="c-muted"># 3. Count each validator's LATEST attestation once</span>
     weight = <span class="c-amber">0</span>
-    <span class="c-purple">for</span> v <span class="c-purple">in</span> active_validators:
+    <span class="c-purple bold">for</span> v <span class="c-purple bold">in</span> active_validators:
         target = store.latest_messages[v].root
-        <span class="c-purple">if</span> <span class="c-blue">is_ancestor</span>(block, target):
-            weight += v.<span class="c-cyan">effective_balance</span>
-    <span class="c-purple">return</span> weight</code></pre>
+        <span class="c-purple bold">if</span> <span class="c-blue">is_ancestor</span>(block, target):
+            weight += v.<span class="c-cyan bold">effective_balance</span>
+    <span class="c-purple bold">if</span> block == store.proposer_boost_root:
+        weight += <span class="c-amber bold">proposer_boost_amount</span>
+    <span class="c-purple bold">return</span> weight</code></pre>
         </div>
+
         <div class="space-y-lg">
           <div class="card">
-            <h3>🔑 Key Properties</h3>
-            <div class="key-prop"><div class="key-label c-blue">L — Latest Message Driven</div><div class="key-text">Only each validator's <strong class="c-fg">most recent</strong> attestation counts. Old votes are discarded.</div></div>
-            <div class="key-prop"><div class="key-label c-amber">M — Message</div><div class="key-text">An attestation = message with <code>beacon_block_root</code> (head vote) + <code>source→target</code> (FFG vote).</div></div>
-            <div class="key-prop"><div class="key-label c-emerald">D — Driven</div><div class="key-text">Fork choice is entirely <strong class="c-fg">driven by attestations</strong>. No longest-chain rule.</div></div>
-            <div class="key-prop"><div class="key-label c-purple">GHOST — Greedy Heaviest Observed SubTree</div><div class="key-text">At each fork, choose the branch with the <strong class="c-fg">most total attestation weight</strong> in its entire subtree. Greedy = decide at each level, no backtracking.</div></div>
+            <h3>🔑 Breaking Down the Acronym</h3>
+            <div class="key-prop"><div class="key-label c-blue">L — Latest</div><div class="key-text">Only each validator's <strong>newest</strong> attestation counts. Old votes are overwritten.</div></div>
+            <div class="key-prop"><div class="key-label c-amber">M — Message</div><div class="key-text">An attestation carries both <code>beacon_block_root</code> (GHOST) and <code>source → target</code> (FFG).</div></div>
+            <div class="key-prop"><div class="key-label c-emerald">D — Driven</div><div class="key-text">Head choice is driven purely by validator stake weight, not chain length or PoW difficulty.</div></div>
+            <div class="key-prop"><div class="key-label c-purple">GHOST — Greedy Heaviest Observed SubTree</div><div class="key-text">At every fork, pick the child with the heaviest observed subtree and never look back.</div></div>
           </div>
+
           <div class="card">
-            <h3>⚡ Why Not Longest Chain?</h3>
-            <div class="small c-muted">
-              <p>Bitcoin: <strong class="c-fg">longest chain</strong> (most PoW). Slow — need 6+ confirmations (~60 min).</p>
-              <p style="margin-top:6px;">Ethereum: <strong class="c-fg">heaviest subtree</strong> (most attestation weight) + Casper FFG = <strong class="c-emerald">economic finality in ~13 min</strong>.</p>
-            </div>
-          </div>
-          <div class="card">
-            <h3>🧩 Attestation Anatomy</h3>
-            <pre><code><span class="c-blue">Attestation</span> {
-  aggregation_bits: 0b110100...
+            <h3>🧩 Attestation Payload Anatomy</h3>
+            <pre><code><span class="c-blue bold">Attestation</span> {
+  aggregation_bits: 0b1101001...
   data: {
     slot: 1234,
-    index: 5,                    <span class="c-muted">// committee</span>
-    <span class="c-muted">// ── LMD-GHOST vote ──</span>
-    beacon_block_root: 0xABC,    <span class="c-cyan">// head vote</span>
-    <span class="c-muted">// ── Casper FFG vote ──</span>
-    source: {epoch:3, root},     <span class="c-emerald">// justified</span>
-    target: {epoch:4, root},     <span class="c-purple">// proposed</span>
+    index: 5,                   <span class="c-muted">// committee index</span>
+    <span class="c-blue">// ── LMD-GHOST Head Vote ──</span>
+    beacon_block_root: 0xABC,   <span class="c-cyan">// tip voted for</span>
+    <span class="c-purple">// ── Casper FFG Link Vote ──</span>
+    source: {epoch: 3, root},   <span class="c-emerald">// justified anchor</span>
+    target: {epoch: 4, root},   <span class="c-purple">// epoch checkpoint</span>
   }
-  signature: BLS_aggregate(...)
+  signature: BLS12_381_aggregate(...)
 }</code></pre>
           </div>
         </div>
       </div>
 
       <div class="card mt">
-        <h3>🔄 The get_head() Loop, Illustrated</h3>
-        <p class="xsmall c-muted mb">The loop is greedy — it never backtracks. Once a child loses a comparison at one level, its whole subtree is ignored.</p>
-        <svg viewBox="0 0 840 260" class="diagram">
-          <defs><marker id="fl" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="var(--muted)"/></marker></defs>
-          <rect x="15" y="80" width="150" height="52" rx="9" fill="rgba(168,85,247,0.12)" stroke="var(--purple)"/>
-          <text x="90" y="101" text-anchor="middle" fill="#c084fc" font-size="10" font-weight="700">START</text>
-          <text x="90" y="117" text-anchor="middle" fill="var(--muted)" font-size="9">justified checkpoint</text>
-          <line x1="165" y1="106" x2="205" y2="106" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#fl)"/>
-          <rect x="210" y="80" width="145" height="52" rx="9" fill="rgba(59,130,246,0.12)" stroke="var(--blue)"/>
-          <text x="282" y="101" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="700">GET CHILDREN</text>
-          <text x="282" y="117" text-anchor="middle" fill="var(--muted)" font-size="9">of current head</text>
-          <line x1="355" y1="106" x2="398" y2="106" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#fl)"/>
-          <polygon points="475,72 535,106 475,140 415,106" fill="rgba(245,158,11,0.10)" stroke="var(--amber)"/>
-          <text x="475" y="103" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">children?</text>
-          <text x="475" y="117" text-anchor="middle" fill="var(--muted)" font-size="8">any left</text>
-          <line x1="535" y1="106" x2="595" y2="50" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#fl)"/>
-          <text x="562" y="72" fill="var(--muted)" font-size="9">no</text>
-          <rect x="600" y="24" width="175" height="50" rx="9" fill="rgba(245,158,11,0.14)" stroke="var(--amber)" stroke-width="2"/>
-          <text x="687" y="45" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">RETURN HEAD ✓</text>
-          <text x="687" y="62" text-anchor="middle" fill="var(--muted)" font-size="9">leaf reached</text>
-          <line x1="475" y1="140" x2="475" y2="184" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#fl)"/>
-          <text x="486" y="165" fill="var(--muted)" font-size="9">yes</text>
-          <rect x="365" y="190" width="220" height="52" rx="9" fill="rgba(6,182,212,0.10)" stroke="var(--cyan)"/>
-          <text x="475" y="211" text-anchor="middle" fill="var(--cyan)" font-size="10" font-weight="700">WEIGHT EACH CHILD</text>
-          <text x="475" y="228" text-anchor="middle" fill="var(--muted)" font-size="9">sum latest votes in its subtree</text>
-          <line x1="585" y1="216" x2="645" y2="216" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#fl)"/>
-          <rect x="650" y="190" width="175" height="52" rx="9" fill="rgba(59,130,246,0.14)" stroke="var(--blue)"/>
-          <text x="737" y="211" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="700">PICK MAX → HEAD</text>
-          <text x="737" y="228" text-anchor="middle" fill="var(--muted)" font-size="9">tie-break by block hash</text>
-          <path d="M 825 216 H 832 V 140 H 282 V 132" fill="none" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#fl)"/>
-          <text x="560" y="136" text-anchor="middle" fill="var(--blue)" font-size="9">repeat from new head</text>
-          <text x="20" y="255" fill="var(--muted)" font-size="9">Complexity: O(blocks × validators) per call — cheap enough to recompute every slot.</text>
+        <h3>🔄 The <code>get_head()</code> Greedy Loop, Illustrated</h3>
+        <p class="xsmall c-muted mb">Greedy means each fork is decided locally using total descendant weight — losing subtrees are pruned immediately.</p>
+        <svg viewBox="0 0 880 280" class="diagram">
+          <defs>
+            <marker id="fl" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#475569"/></marker>
+            <marker id="fl-b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#2563eb"/></marker>
+          </defs>
+          <rect x="18" y="88" width="155" height="58" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+          <text x="95" y="112" text-anchor="middle" fill="#6d28d9" font-size="11.5" font-weight="800">1. START</text>
+          <text x="95" y="130" text-anchor="middle" fill="#475569" font-size="10">justified_checkpoint.root</text>
+
+          <line x1="173" y1="117" x2="215" y2="117" stroke="#475569" stroke-width="1.8" marker-end="url(#fl)"/>
+
+          <rect x="219" y="88" width="160" height="58" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="299" y="112" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800">2. GET CHILDREN</text>
+          <text x="299" y="130" text-anchor="middle" fill="#475569" font-size="10">direct descendants of head</text>
+
+          <line x1="379" y1="117" x2="424" y2="117" stroke="#475569" stroke-width="1.8" marker-end="url(#fl)"/>
+
+          <polygon points="502,77 572,117 502,157 432,117" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+          <text x="502" y="113" text-anchor="middle" fill="#b45309" font-size="11" font-weight="800">children?</text>
+          <text x="502" y="129" text-anchor="middle" fill="#78350f" font-size="9.5">any branches</text>
+
+          <path d="M 572 117 L 642 52" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#fl)"/>
+          <rect x="576" y="64" width="32" height="18" rx="4" fill="#ecfdf5"/>
+          <text x="592" y="77" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="700">No</text>
+
+          <rect x="646" y="24" width="210" height="56" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+          <text x="751" y="47" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">RETURN HEAD ✓</text>
+          <text x="751" y="65" text-anchor="middle" fill="#047857" font-size="10">leaf reached — canonical tip</text>
+
+          <line x1="502" y1="157" x2="502" y2="196" stroke="#475569" stroke-width="1.8" marker-end="url(#fl)"/>
+          <rect x="510" y="166" width="34" height="18" rx="4" fill="#eff6ff"/>
+          <text x="527" y="179" text-anchor="middle" fill="#2563eb" font-size="10.5" font-weight="700">Yes</text>
+
+          <rect x="372" y="200" width="248" height="58" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="1.8"/>
+          <text x="496" y="224" text-anchor="middle" fill="#0e7490" font-size="11.5" font-weight="800">3. WEIGHT EACH SUBTREE</text>
+          <text x="496" y="242" text-anchor="middle" fill="#155e75" font-size="10">sum latest votes + proposer boost</text>
+
+          <line x1="620" y1="229" x2="660" y2="229" stroke="#475569" stroke-width="1.8" marker-end="url(#fl)"/>
+
+          <rect x="664" y="200" width="192" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="760" y="224" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">4. PICK MAX → HEAD</text>
+          <text x="760" y="242" text-anchor="middle" fill="#1e3a8a" font-size="10">tie-break deterministically</text>
+
+          <!-- Clean return loop at bottom below boxes, never crossing text -->
+          <path d="M 760 200 V 176 H 299 V 148" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#fl-b)"/>
+          <rect x="255" y="166" width="146" height="18" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="328" y="179" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="700">repeat from new head</text>
         </svg>
       </div>
 
       <div class="grid-2col mt">
         <div class="card">
           <h3>🧩 Worked Example — "Simple Majority"</h3>
-          <div class="trace-item"><div class="trace-num">1</div><div class="trace-msg">Start at <b>A</b>, the latest justified checkpoint. Everything before it is already frozen by Casper FFG.</div></div>
-          <div class="trace-item"><div class="trace-num">2</div><div class="trace-msg">A has two children: <b>B</b> and <b>C</b>. V1–V3 vote for D (inside B's subtree) = 96 ETH; V4–V5 vote for E (inside C's subtree) = 64 ETH.</div></div>
-          <div class="trace-item"><div class="trace-num">3</div><div class="trace-msg"><b>B wins (96 &gt; 64)</b> even though both branches have the same length. This is why GHOST beats longest-chain under network splits.</div></div>
-          <div class="trace-item"><div class="trace-num">4</div><div class="trace-msg">Move to B. Its only child <b>D</b> holds 96 ETH and is a leaf, so <b>D becomes HEAD</b>.</div></div>
-          <div class="trace-item"><div class="trace-num">5</div><div class="trace-msg">Change V3's vote from D to E in the interactive tab: C's subtree becomes 96 ETH and the head flips to <b>E</b>. LMD makes votes powerful but also sensitive.</div></div>
-          <div class="note mt">Notice that B "wins" because of votes for its <em>grandchild</em> D. Weight flows upward through ancestors — that is what makes the rule subtree-based rather than block-based.</div>
+          <div class="trace-item"><div class="trace-num" style="background:var(--blue-soft);color:var(--blue);">1</div><div class="trace-msg">Start at <b>A</b>, the latest justified checkpoint. History before A is already anchored.</div></div>
+          <div class="trace-item"><div class="trace-num" style="background:var(--blue-soft);color:var(--blue);">2</div><div class="trace-msg">A has children <b>B</b> and <b>C</b>. V1–V3 vote for D (inside B's subtree) = <b>96 ETH</b>; V4–V5 vote for E (inside C's subtree) = <b>64 ETH</b>.</div></div>
+          <div class="trace-item"><div class="trace-num" style="background:var(--blue-soft);color:var(--blue);">3</div><div class="trace-msg"><b>B wins (96 &gt; 64)</b> even though both branches have equal height.</div></div>
+          <div class="trace-item"><div class="trace-num" style="background:var(--blue-soft);color:var(--blue);">4</div><div class="trace-msg">Step into B; its only child <b>D</b> holds 96 ETH and is a leaf → <b>D becomes HEAD</b>.</div></div>
+          <div class="note mt">Notice that <b>B</b> won strictly because of votes on its <em>descendant</em> <b>D</b>. Subtree weight flows upward toward ancestors.</div>
         </div>
+
         <div class="card">
-          <h3>⚖️ Chain-Selection Rules Compared</h3>
+          <h3>⚖️ Consensus Rules Compared</h3>
           <table class="cmp">
-            <thead><tr><th>Aspect</th><th>Longest Chain (PoW)</th><th>LMD-GHOST</th><th>Gasper</th></tr></thead>
+            <thead><tr><th>Aspect</th><th>Longest Chain (PoW)</th><th>Pure LMD-GHOST</th><th>Gasper (Ethereum)</th></tr></thead>
             <tbody>
-              <tr><td>Votes are</td><td>Accumulated hash power</td><td>Latest attestations only</td><td>Latest attestations only</td></tr>
-              <tr><td>Picks</td><td>Longest / most-work chain</td><td>Heaviest observed subtree</td><td>Heaviest subtree from justified root</td></tr>
-              <tr><td>Runs</td><td>Continuously</td><td>Every slot (12 s)</td><td>Head every slot, FFG every epoch</td></tr>
-              <tr><td>Finality</td><td>Probabilistic (~60 min)</td><td>None — head can flip</td><td>Economic (~13 min, 2 epochs)</td></tr>
-              <tr><td>On partition</td><td>Shorter branch discarded</td><td>Both branches keep weight; split resolved when votes reconcile</td><td>FFG refuses to finalize until ≥⅔ agrees</td></tr>
+              <tr><td>Vote input</td><td>Cumulative hash work</td><td>Latest attestations</td><td>Latest attestations</td></tr>
+              <tr><td>Selects</td><td>Longest work chain</td><td>Heaviest subtree</td><td>Heaviest subtree from justified root</td></tr>
+              <tr><td>Frequency</td><td>Continuous</td><td>Every 12s slot</td><td>Head every 12s; FFG every 32 slots</td></tr>
+              <tr><td>Finality</td><td>Probabilistic (~60 min)</td><td>None (reorgs possible)</td><td>Economic (~12.8–16m, 2 epochs)</td></tr>
+              <tr><td>Partition</td><td>Shorter fork dropped</td><td>Keeps live head</td><td>Head stays live; FFG pauses until ≥⅔</td></tr>
             </tbody>
           </table>
-          <div class="note note-purple mt"><strong>Key trade-off.</strong> GHOST maximizes liveness by always choosing some head, but it cannot by itself guarantee that the choice is permanent. Casper FFG adds the irreversible layer on top.</div>
         </div>
       </div>
-     </div>
+    </div>
 
-     <!-- ===== TAB 3: GASPER ===== -->
+    <!-- ===== TAB 3: GASPER ===== -->
     <div id="tab-gasper" class="tab-pane">
       <h2>Gasper = LMD-GHOST + Casper FFG</h2>
-      <p class="subtitle mb">Two protocols combined into one consensus mechanism</p>
+      <p class="subtitle mb">Two distinct protocols unified into Ethereum's Proof-of-Stake consensus</p>
+
       <div class="note mb">
-        <strong>Why combine them?</strong> A pure fork-choice rule always has an answer, but its answer can change — that is fine for liveness and terrible for finality. A pure finality gadget can decide safety but may stall when the network is partitioned. Gasper layers the finality gadget on top of the fork-choice rule: FFG sets the <em>starting point</em> (latest justified checkpoint) and GHOST walks from there to the head.
+        <strong>Why layer two rules?</strong> A fork-choice rule (LMD-GHOST) always gives an answer so blocks keep flowing, but its tip can move. A finality gadget (Casper FFG) gives irreversible economic safety, but pauses during network partitions. Gasper anchors GHOST at FFG's latest justified checkpoint so Ethereum gets <strong>continuous liveness</strong> plus <strong>eventual irreversible finality</strong>.
       </div>
 
       <div class="grid-3col mb">
-        <div class="card card-thick gasper-card" style="border-color:rgba(59,130,246,0.5);">
+        <div class="card card-thick" style="border-color:var(--blue-border);background:linear-gradient(180deg,var(--blue-soft),#fff);">
           <h3 class="c-blue">🌳 LMD-GHOST</h3>
-          <div class="small bold mb" style="margin-bottom:8px;">Fork Choice Rule</div>
+          <div class="small bold c-fg mb" style="margin-bottom:8px;">Fork Choice Rule (Liveness)</div>
           <div class="xsmall c-muted space-y">
-            <p>• Determines the <strong class="c-fg">canonical head</strong></p>
-            <p>• Uses latest attestations as votes</p>
-            <p>• Follows heaviest subtree from justified root</p>
-            <p>• Runs every slot (every 12s)</p>
-            <p>• Provides <strong class="c-blue">liveness</strong> — always picks a head</p>
+            <p>• Selects the canonical <strong>HEAD</strong> every 12s slot</p>
+            <p>• Sums latest attestations per subtree</p>
+            <p>• Protected by 40% Proposer Boost</p>
+            <p>• Never stalls even if &gt;⅓ of stake disappears</p>
           </div>
         </div>
-        <div class="card card-thick gasper-card" style="border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.03);">
-          <h3 class="c-emerald text-center">⚡ Gasper</h3>
-          <div class="xsmall text-center space-y" style="color:var(--muted);padding-top:12px;">
-            <p>GHOST provides <span class="c-blue bold">liveness</span></p>
-            <p style="color:var(--emerald);font-size:18px;">+</p>
-            <p>Casper provides <span class="c-purple bold">safety</span></p>
-            <p style="color:var(--emerald);font-size:18px;">=</p>
-            <p class="c-fg bold">Complete consensus protocol</p>
+        <div class="card card-thick text-center" style="border-color:var(--emerald-border);background:linear-gradient(180deg,var(--emerald-soft),#fff);">
+          <h3 class="c-emerald" style="justify-content:center;">⚡ Gasper Synthesis</h3>
+          <div class="xsmall space-y" style="padding-top:8px;color:var(--muted);">
+            <p><strong class="c-blue">LMD-GHOST</strong> (Live Head Selection)</p>
+            <p class="c-emerald bold" style="font-size:18px;">+</p>
+            <p><strong class="c-purple">Casper FFG</strong> (Economic Checkpoints)</p>
+            <p class="c-emerald bold" style="font-size:18px;">=</p>
+            <p class="c-fg bold">Safe &amp; Live PoS Consensus</p>
           </div>
         </div>
-        <div class="card card-thick gasper-card" style="border-color:rgba(168,85,247,0.5);">
+        <div class="card card-thick" style="border-color:var(--purple-border);background:linear-gradient(180deg,var(--purple-soft),#fff);">
           <h3 class="c-purple">🏛️ Casper FFG</h3>
-          <div class="small bold mb" style="margin-bottom:8px;">Finality Gadget</div>
+          <div class="small bold c-fg mb" style="margin-bottom:8px;">Finality Gadget (Safety)</div>
           <div class="xsmall c-muted space-y">
-            <p>• Determines <strong class="c-fg">justified & finalized</strong> checkpoints</p>
-            <p>• Uses source→target supermajority links</p>
-            <p>• Checkpoints at epoch boundaries</p>
-            <p>• Evaluates every epoch (~6.4 min)</p>
-            <p>• Provides <strong class="c-purple">safety</strong> — finalized = irreversible</p>
+            <p>• Evaluates checkpoints every 32-slot epoch</p>
+            <p>• Requires ≥⅔ source → target supermajority</p>
+            <p>• Two consecutive justified epochs = finalized</p>
+            <p>• Slashes ≥⅓ stake on conflicting finality</p>
           </div>
         </div>
       </div>
 
       <div class="card mb">
-        <h3>🔗 How They Interact — Per-Slot Process</h3>
-        <svg viewBox="0 0 800 310" style="width:100%;max-width:800px;display:block;margin:0 auto;">
+        <h3>🔗 How Casper FFG &amp; LMD-GHOST Split the Chain</h3>
+        <svg viewBox="0 0 840 315" class="diagram" style="max-width:860px;margin:0 auto;">
           <defs>
-            <marker id="ga" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="var(--muted)"/></marker>
+            <marker id="ga" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#475569"/></marker>
           </defs>
-          <rect x="30" y="100" width="60" height="40" rx="6" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
-          <text x="60" y="115" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">FINALIZED</text>
-          <text x="60" y="130" text-anchor="middle" fill="var(--muted)" font-size="8">Epoch N-1</text>
-          <rect x="140" y="100" width="60" height="40" rx="6" fill="rgba(168,85,247,0.2)" stroke="#a855f7" stroke-width="2"/>
-          <text x="170" y="115" text-anchor="middle" fill="#a855f7" font-size="9" font-weight="700">JUSTIFIED</text>
-          <text x="170" y="130" text-anchor="middle" fill="var(--muted)" font-size="8">Epoch N</text>
-          <rect x="250" y="100" width="40" height="40" rx="6" fill="rgba(59,130,246,0.15)" stroke="var(--border)"/>
-          <text x="270" y="124" text-anchor="middle" fill="var(--muted)" font-size="8">Slot</text>
-          <rect x="300" y="100" width="40" height="40" rx="6" fill="rgba(59,130,246,0.15)" stroke="var(--border)"/>
-          <text x="320" y="124" text-anchor="middle" fill="var(--muted)" font-size="8">Slot</text>
-          <rect x="360" y="70" width="40" height="40" rx="6" fill="rgba(59,130,246,0.15)" stroke="var(--border)"/>
-          <text x="380" y="94" text-anchor="middle" fill="var(--muted)" font-size="8">A</text>
-          <rect x="360" y="130" width="40" height="40" rx="6" fill="rgba(59,130,246,0.15)" stroke="var(--border)"/>
-          <text x="380" y="154" text-anchor="middle" fill="var(--muted)" font-size="8">B</text>
-          <rect x="420" y="50" width="40" height="40" rx="6" fill="rgba(59,130,246,0.3)" stroke="var(--blue)" stroke-width="2"/>
-          <text x="440" y="74" text-anchor="middle" fill="#60a5fa" font-size="8" font-weight="700">HEAD</text>
-          <rect x="420" y="110" width="40" height="40" rx="6" fill="rgba(59,130,246,0.1)" stroke="var(--border)"/>
-          <line x1="90" y1="120" x2="140" y2="120" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ga)"/>
-          <line x1="200" y1="120" x2="250" y2="120" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ga)"/>
-          <line x1="290" y1="120" x2="300" y2="120" stroke="var(--muted)"/>
-          <line x1="340" y1="120" x2="360" y2="90" stroke="var(--muted)"/>
-          <line x1="340" y1="120" x2="360" y2="150" stroke="var(--muted)"/>
-          <line x1="400" y1="90" x2="420" y2="70" stroke="var(--blue)" stroke-width="2"/>
-          <line x1="400" y1="90" x2="420" y2="130" stroke="var(--muted)"/>
-          <circle cx="435" cy="42" r="4" fill="var(--cyan)"/><text x="448" y="45" fill="var(--cyan)" font-size="8">3 votes</text>
-          <circle cx="435" cy="158" r="4" fill="var(--cyan)"/><text x="448" y="161" fill="var(--cyan)" font-size="8">1 vote</text>
-          <!-- Labels -->
-          <line x1="30" y1="175" x2="200" y2="175" stroke="var(--purple)" stroke-width="1.5"/>
-          <line x1="30" y1="170" x2="30" y2="180" stroke="var(--purple)"/><line x1="200" y1="170" x2="200" y2="180" stroke="var(--purple)"/>
-          <text x="115" y="195" text-anchor="middle" fill="#c084fc" font-size="10" font-weight="600">Casper FFG domain</text>
-          <text x="115" y="210" text-anchor="middle" fill="var(--muted)" font-size="9">Sets justified root = start of GHOST</text>
-          <line x1="140" y1="30" x2="460" y2="30" stroke="var(--blue)" stroke-width="1.5"/>
-          <line x1="140" y1="25" x2="140" y2="35" stroke="var(--blue)"/><line x1="460" y1="25" x2="460" y2="35" stroke="var(--blue)"/>
-          <text x="300" y="22" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="600">LMD-GHOST domain</text>
-          <text x="300" y="10" text-anchor="middle" fill="var(--muted)" font-size="9">Walks from justified root → head</text>
-          <!-- Process box -->
-          <rect x="520" y="10" width="260" height="280" rx="12" fill="var(--bg)" stroke="var(--border)"/>
-          <text x="650" y="38" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Per-Slot Process</text>
-          <text x="540" y="68" fill="#c084fc" font-size="10" font-weight="600">❶ Casper FFG (each epoch)</text>
-          <text x="550" y="85" fill="var(--muted)" font-size="9">Tally source→target votes</text>
-          <text x="550" y="100" fill="var(--muted)" font-size="9">If ≥2/3: justify checkpoint</text>
-          <text x="550" y="115" fill="var(--muted)" font-size="9">If child justified: finalize parent</text>
-          <line x1="540" y1="130" x2="760" y2="130" stroke="var(--border)" stroke-width="0.5"/>
-          <text x="540" y="153" fill="#60a5fa" font-size="10" font-weight="600">❷ LMD-GHOST (each slot)</text>
-          <text x="550" y="170" fill="var(--muted)" font-size="9">Start at justified_checkpoint.root</text>
-          <text x="550" y="185" fill="var(--muted)" font-size="9">At each fork: pick heaviest subtree</text>
-          <text x="550" y="200" fill="var(--muted)" font-size="9">Repeat until leaf → that's HEAD</text>
-          <line x1="540" y1="215" x2="760" y2="215" stroke="var(--border)" stroke-width="0.5"/>
-          <text x="540" y="238" fill="#10b981" font-size="10" font-weight="600">❸ Notify Execution Layer</text>
-          <text x="550" y="255" fill="var(--muted)" font-size="9">engine_forkchoiceUpdatedV3({</text>
-          <text x="560" y="270" fill="var(--muted)" font-size="9">head, safe, finalized</text>
-          <text x="550" y="285" fill="var(--muted)" font-size="9">})</text>
+
+          <!-- Domain brackets with generous headroom -->
+          <line x1="150" y1="36" x2="480" y2="36" stroke="#2563eb" stroke-width="2"/>
+          <line x1="150" y1="30" x2="150" y2="42" stroke="#2563eb" stroke-width="2"/>
+          <line x1="480" y1="30" x2="480" y2="42" stroke="#2563eb" stroke-width="2"/>
+          <text x="315" y="16" text-anchor="middle" fill="#475569" font-size="10">Walks forward from justified root to pick HEAD</text>
+          <text x="315" y="30" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800">LMD-GHOST DOMAIN (Every 12s Slot)</text>
+
+          <!-- Blocks -->
+          <rect x="24" y="114" width="84" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+          <text x="66" y="134" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="800">FINALIZED</text>
+          <text x="66" y="150" text-anchor="middle" fill="#047857" font-size="9.5">Epoch N−1</text>
+
+          <line x1="108" y1="138" x2="148" y2="138" stroke="#475569" stroke-width="1.8" marker-end="url(#ga)"/>
+
+          <rect x="150" y="114" width="84" height="48" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+          <text x="192" y="134" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="800">JUSTIFIED</text>
+          <text x="192" y="150" text-anchor="middle" fill="#6d28d9" font-size="9.5">Epoch N</text>
+
+          <line x1="234" y1="138" x2="262" y2="138" stroke="#475569" stroke-width="1.8" marker-end="url(#ga)"/>
+
+          <rect x="264" y="118" width="44" height="40" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+          <text x="286" y="142" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">Slot 1</text>
+
+          <line x1="308" y1="138" x2="324" y2="138" stroke="#475569" stroke-width="1.5"/>
+
+          <rect x="324" y="118" width="44" height="40" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+          <text x="346" y="142" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">Slot 2</text>
+
+          <!-- Fork -->
+          <line x1="368" y1="138" x2="392" y2="104" stroke="#2563eb" stroke-width="2"/>
+          <line x1="368" y1="138" x2="392" y2="168" stroke="#94a3b8" stroke-width="1.5"/>
+
+          <rect x="392" y="84" width="40" height="38" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="412" y="107" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="800">A</text>
+
+          <rect x="392" y="150" width="40" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="412" y="173" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">B</text>
+
+          <line x1="432" y1="103" x2="454" y2="92" stroke="#2563eb" stroke-width="2.2"/>
+          <line x1="432" y1="103" x2="454" y2="138" stroke="#94a3b8" stroke-width="1.5"/>
+
+          <rect x="454" y="70" width="48" height="42" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+          <text x="478" y="95" text-anchor="middle" fill="#b45309" font-size="11" font-weight="800">HEAD</text>
+
+          <rect x="454" y="122" width="42" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="475" y="145" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700">A2</text>
+
+          <!-- Vote pills -->
+          <circle cx="478" cy="57" r="4.5" fill="#0891b2"/><text x="488" y="61" fill="#0e7490" font-size="10" font-weight="700">3 votes (96 ETH)</text>
+          <circle cx="422" cy="198" r="4.5" fill="#64748b"/><text x="432" y="202" fill="#475569" font-size="10" font-weight="600">1 vote (32 ETH)</text>
+
+          <!-- Casper FFG bottom bracket -->
+          <line x1="24" y1="226" x2="234" y2="226" stroke="#7c3aed" stroke-width="2"/>
+          <line x1="24" y1="220" x2="24" y2="232" stroke="#7c3aed" stroke-width="2"/>
+          <line x1="234" y1="220" x2="234" y2="232" stroke="#7c3aed" stroke-width="2"/>
+          <text x="129" y="248" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="800">Casper FFG Domain</text>
+          <text x="129" y="264" text-anchor="middle" fill="#475569" font-size="10">Freezes history &amp; sets GHOST start</text>
+
+          <!-- Per-slot process card -->
+          <rect x="545" y="18" width="276" height="278" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="683" y="44" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Execution Cycle</text>
+
+          <text x="565" y="74" fill="#6d28d9" font-size="11" font-weight="800">❶ Casper FFG (Every Epoch)</text>
+          <text x="575" y="92" fill="#475569" font-size="10">• Tally source → target checkpoint links</text>
+          <text x="575" y="108" fill="#475569" font-size="10">• ≥⅔ stake ⟹ Justify target</text>
+          <text x="575" y="124" fill="#475569" font-size="10">• Consecutive child justified ⟹ Finalize</text>
+
+          <line x1="565" y1="140" x2="801" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+
+          <text x="565" y="164" fill="#1d4ed8" font-size="11" font-weight="800">❷ LMD-GHOST (Every 12s Slot)</text>
+          <text x="575" y="182" fill="#475569" font-size="10">• Anchor at justified_checkpoint.root</text>
+          <text x="575" y="198" fill="#475569" font-size="10">• Pick child with heaviest subtree</text>
+          <text x="575" y="214" fill="#475569" font-size="10">• Walk to leaf ⟹ Canonical HEAD</text>
+
+          <line x1="565" y1="230" x2="801" y2="230" stroke="#e2e8f0" stroke-width="1"/>
+
+          <text x="565" y="252" fill="#059669" font-size="11" font-weight="800">❸ Engine API Notification</text>
+          <text x="575" y="270" fill="#334155" font-size="10" font-family="monospace">engine_forkchoiceUpdatedV3(</text>
+          <text x="588" y="285" fill="#334155" font-size="10" font-family="monospace">head, safe, finalized)</text>
         </svg>
+      </div>
+
+      <div class="card mb">
+        <h3>🗓️ Inside an Epoch — 32 Slots (6.4 Minutes)</h3>
+        <p class="xsmall c-muted mb">Validators are partitioned across 32 slots. Votes from slot <em>n</em> are typically included in slot <em>n + 1</em>, so GHOST operates with 1-slot vote lag.</p>
+        <div id="epochTimeline"></div>
+        <div class="note mt">At slot 31 → epoch boundary, the Beacon State processes all pending FFG links, updates <code>justified_checkpoint</code> &amp; <code>finalized_checkpoint</code>, and computes committee assignments ahead of time.</div>
       </div>
 
       <div class="grid-2col">
         <div class="card">
-          <h3 class="c-purple">🗳️ Supermajority Link</h3>
-          <div class="xsmall c-muted">
-            <p class="mb">A <strong class="c-fg">supermajority link</strong> S→T exists when ≥2/3 of validators attest:</p>
-            <pre><code>source = S (justified checkpoint)
-target = T (epoch boundary block)
-votes(S→T) ≥ <span class="c-purple">⅔ × total_active_balance</span></code></pre>
-            <p style="margin-top:8px;">When S→T is a supermajority link:</p>
-            <p>• T becomes <strong class="c-purple">justified</strong></p>
-            <p>• If T.epoch == S.epoch + 1 → S becomes <strong class="c-emerald">finalized</strong></p>
-          </div>
-        </div>
-        <div class="card">
-          <h3 class="c-cyan">⚖️ Proposer Boost</h3>
-          <div class="xsmall c-muted">
-            <p class="mb"><strong class="c-fg">Proposer weight boosting</strong> gives the current slot's proposed block a temporary weight bonus to prevent reorg attacks.</p>
-            <pre><code><span class="c-cyan">proposer_boost</span> = committee_weight × 40/100
-
-<span class="c-muted">// Applied to the block proposed for the
-// current slot, only during that slot</span></code></pre>
-            <p style="margin-top:8px;">Prevents <strong class="c-fg">ex-ante reorgs</strong> where an adversary withholds their block to reorg a competing one.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="card mt">
-        <h3>🗓️ Inside an Epoch — 32 Slots</h3>
-        <p class="xsmall c-muted mb">Validators are split into committees across the epoch. An attestation for slot <em>n</em> is normally included in slot <em>n+1</em>, so GHOST always decides with slightly delayed information.</p>
-        <div id="epochTimeline"></div>
-        <div class="note mt">At the last slot of an epoch, the beacon state processes all attestations from that epoch: it tallies FFG links, updates justification/finalization, and shuffles committees for the next epoch.</div>
-      </div>
-
-      <div class="grid-2col mt">
-        <div class="card">
           <h3>🔀 Checkpoint State Machine</h3>
-          <p class="xsmall c-muted mb">A checkpoint moves through three states. Only adjacent justified checkpoints produce finality.</p>
-          <svg viewBox="0 0 460 250" class="diagram">
-            <defs><marker id="ff" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="var(--muted)"/></marker></defs>
-            <rect x="25" y="95" width="115" height="55" rx="9" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
-            <text x="82" y="118" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700">UNJUSTIFIED</text>
-            <text x="82" y="135" text-anchor="middle" fill="var(--muted)" font-size="8">epoch boundary block</text>
-            <line x1="140" y1="122" x2="180" y2="122" stroke="var(--purple)" stroke-width="1.5" marker-end="url(#ff)"/>
-            <text x="160" y="112" text-anchor="middle" fill="#c084fc" font-size="8">≥⅔ votes</text>
-            <rect x="185" y="95" width="110" height="55" rx="9" fill="rgba(168,85,247,0.13)" stroke="var(--purple)" stroke-width="2"/>
-            <text x="240" y="118" text-anchor="middle" fill="#c084fc" font-size="10" font-weight="700">JUSTIFIED</text>
-            <text x="240" y="135" text-anchor="middle" fill="var(--muted)" font-size="8">GHOST starts here</text>
-            <line x1="295" y1="122" x2="335" y2="122" stroke="var(--emerald)" stroke-width="1.5" marker-end="url(#ff)"/>
-            <text x="315" y="112" text-anchor="middle" fill="#10b981" font-size="8">child justified</text>
-            <rect x="340" y="95" width="100" height="55" rx="9" fill="rgba(16,185,129,0.13)" stroke="var(--emerald)" stroke-width="2"/>
-            <text x="390" y="118" text-anchor="middle" fill="#10b981" font-size="10" font-weight="700">FINALIZED</text>
-            <text x="390" y="135" text-anchor="middle" fill="var(--muted)" font-size="8">irreversible</text>
-            <rect x="25" y="185" width="415" height="46" rx="8" fill="rgba(239,68,68,0.06)" stroke="rgba(239,68,68,0.4)"/>
-            <text x="232" y="204" text-anchor="middle" fill="var(--red)" font-size="9" font-weight="700">SLASHING CONDITIONS</text>
-            <text x="232" y="220" text-anchor="middle" fill="var(--muted)" font-size="8">Double vote: two conflicting FFG votes in one epoch · Surround vote: a vote that brackets another</text>
-            <text x="230" y="40" text-anchor="middle" fill="var(--muted)" font-size="9">S → T justified when votes(S→T) ≥ ⅔ of active balance</text>
-            <text x="230" y="58" text-anchor="middle" fill="var(--muted)" font-size="9">S finalized when T is justified and T.epoch = S.epoch + 1</text>
+          <p class="xsmall c-muted mb">Only two adjacent justified epochs produce irreversible finality.</p>
+          <svg viewBox="0 0 480 250" class="diagram">
+            <defs>
+              <marker id="ff-p" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#7c3aed"/></marker>
+              <marker id="ff-e" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#059669"/></marker>
+            </defs>
+            <text x="240" y="28" text-anchor="middle" fill="#475569" font-size="10.5">S → T justified when votes(S → T) ≥ ⅔ of total active balance</text>
+            <text x="240" y="46" text-anchor="middle" fill="#475569" font-size="10.5">S finalized when consecutive child T (epoch S + 1) is justified</text>
+
+            <rect x="18" y="84" width="118" height="62" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+            <text x="77" y="110" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">UNJUSTIFIED</text>
+            <text x="77" y="128" text-anchor="middle" fill="#64748b" font-size="9.5">epoch boundary</text>
+
+            <line x1="136" y1="115" x2="180" y2="115" stroke="#7c3aed" stroke-width="2" marker-end="url(#ff-p)"/>
+            <text x="158" y="104" text-anchor="middle" fill="#6d28d9" font-size="10" font-weight="700">≥⅔ votes</text>
+
+            <rect x="183" y="84" width="114" height="62" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="240" y="110" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">JUSTIFIED</text>
+            <text x="240" y="128" text-anchor="middle" fill="#6d28d9" font-size="9.5">GHOST anchor</text>
+
+            <line x1="297" y1="115" x2="342" y2="115" stroke="#059669" stroke-width="2" marker-end="url(#ff-e)"/>
+            <text x="319" y="104" text-anchor="middle" fill="#059669" font-size="10" font-weight="700">next ≥⅔</text>
+
+            <rect x="345" y="84" width="116" height="62" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+            <text x="403" y="110" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">FINALIZED</text>
+            <text x="403" y="128" text-anchor="middle" fill="#047857" font-size="9.5">irreversible</text>
+
+            <rect x="18" y="176" width="444" height="58" rx="9" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+            <text x="240" y="198" text-anchor="middle" fill="#b91c1c" font-size="10.5" font-weight="800">CASPER FFG SLASHING RULES</text>
+            <text x="240" y="218" text-anchor="middle" fill="#7f1d1d" font-size="10">Double Vote (same target.epoch)  ·  Surround Vote (s₁ &lt; s₂ &lt; t₂ &lt; t₁)</text>
           </svg>
         </div>
+
         <div class="card">
-          <h3>📊 Supermajority Threshold Explorer</h3>
-          <p class="xsmall c-muted mb">Drag to change the share of active stake voting for a source→target link. The amber line marks the ⅔ threshold.</p>
+          <h3>📊 Interactive Supermajority Explorer</h3>
+          <p class="xsmall c-muted mb">Drag the slider to simulate active participation on a checkpoint link. The amber marker sits at <strong>⅔ = 66.7%</strong>.</p>
           <div class="gauge-wrap">
             <input type="range" id="participation" min="0" max="100" value="72" oninput="updateGauge()">
             <div class="gauge"><div class="gauge-fill" id="gaugeFill" style="width:72%;"></div><div class="gauge-marker" style="left:66.7%;"></div></div>
-            <div class="gauge-labels"><span>0%</span><span>⅔ = 66.7%</span><span>100%</span></div>
+            <div class="gauge-labels"><span>0%</span><span>⅔ Threshold = 66.7%</span><span>100%</span></div>
             <div class="verdict" id="gaugeVerdict"></div>
           </div>
-          <div class="note mt"><strong>Inactivity leak.</strong> If more than ⅓ of stake goes offline, finality stalls. Ethereum gradually drains the offline validators' balances until the remaining online stake is again ≥⅔, so the chain eventually resumes finalizing.</div>
+          <div class="note mt"><strong>Inactivity Leak (&gt;4 unfinalized epochs):</strong> If &gt;⅓ of stake goes offline, Casper FFG pauses finality while draining offline balances quadratically until online validators regain ≥⅔ weight.</div>
         </div>
       </div>
     </div>
 
     <!-- ===== TAB 4: ATTACKS ===== -->
     <div id="tab-attacks" class="tab-pane">
-      <h2>Attack Scenarios & Defenses</h2>
-      <p class="subtitle mb">How the fork choice handles adversarial behavior</p>
+      <h2>Attack Scenarios &amp; Protocol Defenses</h2>
+      <p class="subtitle mb">Visual mechanics of every adversarial vector against Gasper — and how Ethereum neutralizes each one</p>
+
       <div class="note mb">
-        <strong>Threat model.</strong> Gasper assumes an adversary can control network scheduling and a fraction of total stake, but cannot break BLS signatures. Below ⅓ stake the chain keeps finalizing; at or above ⅓ finality can be delayed indefinitely; at or above ⅔ an attacker can build a conflicting finalized chain. The defenses are economic (slashing) plus protocol rules (proposer boosting, weak subjectivity, inactivity leak).
+        <strong>Threat Model:</strong> An attacker can control network message timing and a fraction of total ETH stake, but cannot forge BLS12-381 signatures. Below ⅓ stake, safety and liveness both hold; above ⅓, finality can temporarily stall until the Inactivity Leak drains the attacker; above ⅔, safety breaks only at the cost of ≥⅓ total staked ETH being burned.
       </div>
 
       <div class="space-y-lg">
+        <!-- Attack 1: Balancing -->
         <div class="card">
-          <div class="attack-title"><span class="attack-tag">ATTACK</span><h3 style="margin:0;">Balancing Attack</h3></div>
+          <div class="attack-title"><span class="attack-tag">ATTACK 1</span><h3>Balancing Attack (~1–2% Stake)</h3></div>
           <div class="grid-2col">
             <div class="xsmall c-muted space-y">
-              <p><strong class="c-fg">How it works:</strong> Attacker controls a small fraction of validators. They strategically release attestations to keep two branches at roughly equal weight → <strong class="c-red">delays finality</strong>.</p>
-              <p><strong class="c-fg">Impact:</strong> Honest validators split. No 2/3 majority forms.</p>
-              <p><strong class="c-emerald">Defense — Proposer Boosting:</strong> Newly proposed block gets a temporary weight bonus (40% of committee weight), making it harder to balance the fork.</p>
+              <p><strong class="c-fg">Mechanism:</strong> A tiny adversary withholds votes and releases them asymmetrically across two competing forks (A and B) to hold them near a 50/50 tie, preventing a ⅔ supermajority from forming.</p>
+              <p><strong class="c-fg">Impact:</strong> Delays economic finality by splitting honest attestations.</p>
+              <p><strong class="c-emerald">Defense — Proposer Boost (40%):</strong> A timely proposed block receives an immediate 40%-committee-weight boost for that slot, breaking symmetry so honest validators converge before the adversary can rebalance.</p>
             </div>
-            <div style="background:var(--bg);border-radius:8px;padding:16px;">
-              <svg viewBox="0 0 300 160" style="width:100%;">
-                <rect x="120" y="10" width="60" height="30" rx="5" fill="rgba(168,85,247,0.2)" stroke="#a855f7"/>
-                <text x="150" y="30" text-anchor="middle" fill="#a855f7" font-size="9">Justified</text>
-                <line x1="150" y1="40" x2="80" y2="70" stroke="var(--muted)" stroke-width="1.5"/>
-                <line x1="150" y1="40" x2="220" y2="70" stroke="var(--muted)" stroke-width="1.5"/>
-                <rect x="50" y="65" width="60" height="30" rx="5" fill="rgba(59,130,246,0.15)" stroke="var(--border)"/>
-                <text x="80" y="84" text-anchor="middle" fill="var(--muted)" font-size="9">Fork A</text>
-                <rect x="190" y="65" width="60" height="30" rx="5" fill="rgba(59,130,246,0.15)" stroke="var(--border)"/>
-                <text x="220" y="84" text-anchor="middle" fill="var(--muted)" font-size="9">Fork B</text>
-                <text x="80" y="115" text-anchor="middle" fill="var(--cyan)" font-size="10" font-weight="700">49%</text>
-                <text x="220" y="115" text-anchor="middle" fill="var(--cyan)" font-size="10" font-weight="700">49%</text>
-                <text x="150" y="150" text-anchor="middle" fill="var(--red)" font-size="9">Attacker (2%) swings votes ↔</text>
+            <div class="svg-box">
+              <svg viewBox="0 0 340 168" class="diagram">
+                <rect x="125" y="10" width="90" height="32" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+                <text x="170" y="30" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="800">Justified Root</text>
+                <line x1="170" y1="42" x2="88" y2="70" stroke="#64748b" stroke-width="1.6"/>
+                <line x1="170" y1="42" x2="252" y2="70" stroke="#64748b" stroke-width="1.6"/>
+                <rect x="38" y="70" width="100" height="34" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+                <text x="88" y="91" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="700">Fork A (49%)</text>
+                <rect x="202" y="70" width="100" height="34" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+                <text x="252" y="91" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="700">Fork B (49%)</text>
+                <path d="M 148 87 H 192" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <text x="170" y="128" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">Adversary (2%) tips scale ↔</text>
+                <rect x="44" y="138" width="252" height="22" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/>
+                <text x="170" y="153" text-anchor="middle" fill="#065f46" font-size="9.5" font-weight="700">Defeated by +40% Proposer Boost on timely block</text>
               </svg>
             </div>
           </div>
         </div>
 
+        <!-- Attack 2: Ex-Ante Reorg -->
         <div class="card">
-          <div class="attack-title"><span class="attack-tag">ATTACK</span><h3 style="margin:0;">Ex-Ante Reorg (Block Withholding)</h3></div>
+          <div class="attack-title"><span class="attack-tag">ATTACK 2</span><h3>Ex-Ante Reorg / Block Withholding</h3></div>
           <div class="grid-2col">
             <div class="xsmall c-muted space-y">
-              <p><strong class="c-fg">How it works:</strong> Proposer P₁ at slot N withholds their block. Honest proposer P₂ at slot N+1 builds on N-1. P₁ releases late with accumulated attestations → reorgs P₂.</p>
-              <p><strong class="c-fg">Goal:</strong> Steal P₂'s MEV or censor transactions.</p>
-              <p><strong class="c-emerald">Defense — Proposer Boosting:</strong> P₂'s block gets immediate weight boost so late blocks can't reorg it.</p>
+              <p><strong class="c-fg">Mechanism:</strong> Malicious proposer P₁ at slot N withholds their block (and secret early votes). Honest proposer P₂ at slot N+1 builds on N−1. P₁ then dumps N late to reorg P₂ and steal MEV.</p>
+              <p><strong class="c-emerald">Defense — Proposer Boost + Deadline:</strong> P₂ immediately gains 40% Proposer Boost within the 2s cutoff (<code>PROPOSER_REORG_CUTOFF_BPS: 1667</code>), making P₁'s late block too weak to overtake P₂.</p>
             </div>
-            <div style="background:var(--bg);border-radius:8px;padding:16px;">
-              <svg viewBox="0 0 300 130" style="width:100%;">
-                <rect x="10" y="45" width="50" height="30" rx="5" fill="rgba(59,130,246,0.15)" stroke="var(--border)"/>
-                <text x="35" y="64" text-anchor="middle" fill="var(--muted)" font-size="8">N-1</text>
-                <line x1="60" y1="60" x2="90" y2="30" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 2"/>
-                <rect x="90" y="15" width="60" height="30" rx="5" fill="rgba(239,68,68,0.15)" stroke="var(--red)"/>
-                <text x="120" y="29" text-anchor="middle" fill="var(--red)" font-size="8">N (withheld)</text>
-                <text x="120" y="39" text-anchor="middle" fill="var(--red)" font-size="7">by P₁</text>
-                <line x1="60" y1="60" x2="90" y2="80" stroke="var(--blue)" stroke-width="1.5"/>
-                <rect x="90" y="65" width="60" height="30" rx="5" fill="rgba(59,130,246,0.3)" stroke="var(--blue)" stroke-width="2"/>
-                <text x="120" y="79" text-anchor="middle" fill="#60a5fa" font-size="8">N+1 (honest)</text>
-                <text x="120" y="89" text-anchor="middle" fill="#60a5fa" font-size="7">by P₂ +boost</text>
-                <line x1="150" y1="80" x2="200" y2="80" stroke="var(--blue)" stroke-width="1.5"/>
-                <rect x="200" y="65" width="50" height="30" rx="5" fill="rgba(59,130,246,0.15)" stroke="var(--border)"/>
-                <text x="225" y="84" text-anchor="middle" fill="var(--muted)" font-size="8">N+2</text>
-                <text x="220" y="25" fill="var(--red)" font-size="8">❌ Late release fails</text>
+            <div class="svg-box">
+              <svg viewBox="0 0 340 165" class="diagram">
+                <rect x="12" y="64" width="54" height="34" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+                <text x="39" y="85" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="700">N − 1</text>
+
+                <line x1="66" y1="81" x2="108" y2="34" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <rect x="108" y="14" width="112" height="38" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+                <text x="164" y="31" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="700">Slot N (Withheld)</text>
+                <text x="164" y="44" text-anchor="middle" fill="#991b1b" font-size="9">Released late by P₁</text>
+                <text x="275" y="37" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="800">✗ Reorg fails</text>
+
+                <line x1="66" y1="81" x2="108" y2="112" stroke="#2563eb" stroke-width="2.2"/>
+                <rect x="108" y="92" width="118" height="42" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                <text x="167" y="110" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="800">Slot N+1 (Honest P₂)</text>
+                <text x="167" y="124" text-anchor="middle" fill="#059669" font-size="9.5" font-weight="700">+40% Proposer Boost</text>
+
+                <line x1="226" y1="113" x2="258" y2="113" stroke="#2563eb" stroke-width="2"/>
+                <rect x="258" y="95" width="66" height="36" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+                <text x="291" y="117" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="700">N + 2 ✓</text>
               </svg>
             </div>
           </div>
         </div>
 
+        <!-- Attack 3: Long-Range Attack -->
         <div class="card">
-          <div class="attack-title"><span class="attack-tag">ATTACK</span><h3 style="margin:0;">Long-Range Attack</h3></div>
-          <div class="xsmall c-muted space-y">
-            <p><strong class="c-fg">How it works:</strong> Old validators who withdrew create a fake alternate chain from the distant past using their old keys.</p>
-            <p><strong class="c-emerald">Defense — Weak Subjectivity:</strong> New nodes sync from a recent <strong class="c-fg">weak subjectivity checkpoint</strong> (≤ ~2 weeks old). Chains diverging before this are ignored.</p>
-            <pre style="margin-top:8px;"><code>geth --checkpoint-sync-url https://beaconstate-mainnet.chainsafe.io
-<span class="c-muted">// Syncs from recent finalized state, not genesis</span></code></pre>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="attack-title"><span class="attack-tag">ATTACK</span><h3 style="margin:0;">≥⅓ Stake — Liveness / Finality Stall</h3></div>
+          <div class="attack-title"><span class="attack-tag">ATTACK 3</span><h3>Long-Range / Nothing-at-Stake Attack (Historical Keys)</h3></div>
           <div class="grid-2col">
             <div class="xsmall c-muted space-y">
-              <p><strong class="c-fg">How it works:</strong> With more than one third of total stake, an adversary can simply refuse to attest. Honest validators hold ≤⅔, so no supermajority link can form and <strong class="c-red">finality stops advancing</strong>.</p>
-              <p><strong class="c-fg">Important nuance:</strong> the chain does <em>not</em> halt — LMD-GHOST still picks a head every slot. Only the economic finality guarantee pauses.</p>
-              <p><strong class="c-emerald">Defense — Inactivity Leak:</strong> Non-attesting validators lose effective balance each epoch until the active, voting set once again controls ≥⅔. Finality then resumes automatically; the attacker's stake has been burned.</p>
+              <p><strong class="c-fg">Mechanism:</strong> Validators who exited and withdrew their 32+ ETH weeks/months ago face zero slashing risk on old keys. They costlessly sign an alternate fake history starting far in the past to trick newly syncing nodes.</p>
+              <p><strong class="c-emerald">Defense — Weak Subjectivity Checkpoints:</strong> New nodes never sync blindly from Genesis. They anchor at a recent Weak Subjectivity checkpoint (≤ ~2 weeks old); any fork diverging before that point is automatically rejected.</p>
             </div>
-            <div style="background:var(--bg);border-radius:8px;padding:16px;">
-              <svg viewBox="0 0 300 150" style="width:100%;">
-                <rect x="20" y="40" width="80" height="34" rx="6" fill="rgba(239,68,68,0.15)" stroke="var(--red)"/>
-                <text x="60" y="62" text-anchor="middle" fill="var(--red)" font-size="10" font-weight="700">34% offline</text>
-                <rect x="100" y="40" width="170" height="34" rx="6" fill="rgba(59,130,246,0.15)" stroke="var(--blue)"/>
-                <text x="185" y="62" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="700">66% honest</text>
-                <line x1="100" y1="25" x2="100" y2="85" stroke="var(--amber)" stroke-dasharray="4 3"/>
-                <text x="100" y="18" text-anchor="middle" fill="#fbbf24" font-size="9">⅔ needed → missed</text>
-                <text x="150" y="105" text-anchor="middle" fill="var(--red)" font-size="10" font-weight="700">❌ No supermajority link</text>
-                <text x="150" y="125" text-anchor="middle" fill="var(--cyan)" font-size="9">head still produced every 12 s</text>
-                <text x="150" y="142" text-anchor="middle" fill="var(--emerald)" font-size="9">leak drains attacker until honest ≥ ⅔</text>
+            <div class="svg-box">
+              <svg viewBox="0 0 340 165" class="diagram">
+                <rect x="12" y="54" width="60" height="34" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+                <text x="42" y="75" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">Old Block</text>
+
+                <line x1="72" y1="71" x2="116" y2="71" stroke="#059669" stroke-width="2"/>
+                <rect x="116" y="48" width="108" height="46" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+                <text x="170" y="68" text-anchor="middle" fill="#065f46" font-size="10" font-weight="800">WS Checkpoint</text>
+                <text x="170" y="83" text-anchor="middle" fill="#047857" font-size="9">Trusted anchor</text>
+
+                <line x1="224" y1="71" x2="256" y2="71" stroke="#059669" stroke-width="2"/>
+                <rect x="256" y="54" width="70" height="34" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+                <text x="291" y="75" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="700">Mainnet ✓</text>
+
+                <line x1="42" y1="88" x2="96" y2="128" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <rect x="96" y="114" width="230" height="36" rx="7" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+                <text x="211" y="130" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="700">Fake History (Exited Keys, Zero Stake)</text>
+                <text x="211" y="143" text-anchor="middle" fill="#991b1b" font-size="9">✗ Ignored — diverges behind WS checkpoint</text>
               </svg>
             </div>
           </div>
         </div>
 
+        <!-- Attack 4: >1/3 Finality Stall -->
         <div class="card">
-          <div class="attack-title"><span class="attack-tag">ATTACK</span><h3 style="margin:0;">Avalanche Attack</h3></div>
-          <div class="xsmall c-muted space-y">
-            <p><strong class="c-fg">How it works:</strong> An attacker with roughly 30–40% of stake withholds attestations for several slots, then releases a burst of them on a competing branch. The sudden weight can flip GHOST's head and justify a conflicting checkpoint before honest validators react.</p>
-            <p><strong class="c-fg">Why it's dangerous:</strong> It targets the <em>latest message</em> property — withheld votes become "new" all at once and outweigh honest votes that were already counted.</p>
-            <p><strong class="c-emerald">Defenses:</strong> Attestation deadline (late messages are ignored for fork choice), proposer boosting for the current slot, and ≥⅔ FFG threshold, which requires far more stake than the attacker controls to actually finalize a conflicting checkpoint.</p>
+          <div class="attack-title"><span class="attack-tag">ATTACK 4</span><h3>≥⅓ Offline / Finality Stall</h3></div>
+          <div class="grid-2col">
+            <div class="xsmall c-muted space-y">
+              <p><strong class="c-fg">Mechanism:</strong> If &gt;⅓ of total stake stops attesting, honest validators hold &lt;⅔ weight, so Casper FFG cannot form supermajority links and finality pauses.</p>
+              <p><strong class="c-fg">Key nuance:</strong> The chain does <em>not</em> halt — LMD-GHOST still produces blocks every 12s.</p>
+              <p><strong class="c-emerald">Defense — Quadratic Inactivity Leak:</strong> After 4 unfinalized epochs, offline stake drains quadratically every epoch while online validators keep 100%, automatically restoring ≥⅔ online weight.</p>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 340 165" class="diagram">
+                <rect x="18" y="34" width="102" height="36" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+                <text x="69" y="56" text-anchor="middle" fill="#b91c1c" font-size="10.5" font-weight="800">34% Offline</text>
+                <rect x="122" y="34" width="198" height="36" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+                <text x="221" y="56" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="800">66% Honest Online</text>
+
+                <line x1="226" y1="20" x2="226" y2="78" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/>
+                <text x="226" y="14" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="700">⅔ threshold (66.7%) missed</text>
+
+                <text x="170" y="98" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">1. Finality pauses (GHOST keeps building 12s blocks)</text>
+                <rect x="26" y="112" width="288" height="40" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+                <text x="170" y="129" text-anchor="middle" fill="#065f46" font-size="10" font-weight="800">2. Inactivity Leak drains 34% offline stake</text>
+                <text x="170" y="144" text-anchor="middle" fill="#047857" font-size="9.5">⟹ Remaining online stake rises ≥ ⅔ → Finality resumes ✓</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attack 5: Avalanche Attack -->
+        <div class="card">
+          <div class="attack-title"><span class="attack-tag">ATTACK 5</span><h3>Avalanche Attack (~30–40% Withheld-Vote Burst)</h3></div>
+          <div class="grid-2col">
+            <div class="xsmall c-muted space-y">
+              <p><strong class="c-fg">Mechanism:</strong> An adversary holding ~30–40% stake accumulates unpublished blocks and withholds attestations over multiple slots, then unleashes a simultaneous burst of "latest" votes onto a rival subtree.</p>
+              <p><strong class="c-emerald">Defenses:</strong> Strict attestation inclusion deadlines (stale votes lose fork-choice effect), slot-level Proposer Boost, and Casper FFG's ⅔ finality bar (far above 30–40%).</p>
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 340 165" class="diagram">
+                <rect x="16" y="20" width="128" height="58" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+                <text x="80" y="42" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="800">Slots N..N+k</text>
+                <text x="80" y="58" text-anchor="middle" fill="#991b1b" font-size="9">Withhold 35% votes</text>
+                <text x="80" y="71" text-anchor="middle" fill="#991b1b" font-size="9">on secret branch</text>
+
+                <line x1="144" y1="49" x2="180" y2="49" stroke="#dc2626" stroke-width="1.8"/>
+                <rect x="180" y="20" width="144" height="58" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+                <text x="252" y="42" text-anchor="middle" fill="#b45309" font-size="10" font-weight="800">Sudden Burst Release</text>
+                <text x="252" y="58" text-anchor="middle" fill="#78350f" font-size="9">Tries to spike LMD</text>
+                <text x="252" y="71" text-anchor="middle" fill="#78350f" font-size="9">weight all at once</text>
+
+                <rect x="16" y="98" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+                <text x="170" y="118" text-anchor="middle" fill="#065f46" font-size="10" font-weight="800">Blocked by Timing Rules + FFG Quorum</text>
+                <text x="170" y="135" text-anchor="middle" fill="#047857" font-size="9.5">Timeliness cutoffs + 40% Boost + ≥66.7% FFG threshold hold</text>
+              </svg>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="grid-2col mt">
         <div class="card">
-          <h3>📉 Stake Threshold Map</h3>
-          <p class="xsmall c-muted mb">What different fractions of adversarial stake can and cannot do on Ethereum mainnet.</p>
+          <h3>📉 Adversarial Stake Threshold Map</h3>
+          <p class="xsmall c-muted mb">Security boundaries as adversarial stake grows from 0% to 100%.</p>
           <svg viewBox="0 0 460 190" class="diagram">
-            <rect x="20" y="40" width="123" height="36" rx="6" fill="rgba(16,185,129,0.15)" stroke="var(--emerald)"/>
-            <text x="81" y="63" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">0–33%</text>
-            <rect x="143" y="40" width="123" height="36" rx="6" fill="rgba(245,158,11,0.15)" stroke="var(--amber)"/>
-            <text x="204" y="63" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">33–50%</text>
-            <rect x="266" y="40" width="82" height="36" rx="6" fill="rgba(239,68,68,0.15)" stroke="var(--red)"/>
-            <text x="307" y="63" text-anchor="middle" fill="var(--red)" font-size="9" font-weight="700">50–66%</text>
-            <rect x="348" y="40" width="92" height="36" rx="6" fill="rgba(239,68,68,0.28)" stroke="var(--red)" stroke-width="2"/>
-            <text x="394" y="63" text-anchor="middle" fill="var(--red)" font-size="9" font-weight="700">&gt;66%</text>
-            <line x1="143" y1="28" x2="143" y2="84" stroke="var(--amber)"/>
-            <line x1="348" y1="28" x2="348" y2="84" stroke="var(--red)"/>
-            <text x="20" y="98" fill="var(--emerald)" font-size="8">finality safe</text>
-            <text x="150" y="98" fill="#fbbf24" font-size="8">finality can stall</text>
-            <text x="268" y="98" fill="var(--red)" font-size="8">head reorgs</text>
-            <text x="356" y="98" fill="var(--red)" font-size="8">safety break</text>
-            <text x="230" y="130" text-anchor="middle" fill="var(--muted)" font-size="9">⅓ = liveness boundary · ⅔ = safety boundary</text>
-            <text x="230" y="152" text-anchor="middle" fill="var(--muted)" font-size="9">No matter the fraction, equivocation is slashable.</text>
-            <text x="230" y="170" text-anchor="middle" fill="var(--emerald)" font-size="9">Cost of a safety failure: ≥ 1/3 of all staked ETH burned.</text>
+            <rect x="20" y="38" width="136" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+            <text x="88" y="62" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">0% – 33%</text>
+
+            <rect x="158" y="38" width="84" height="40" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="200" y="62" text-anchor="middle" fill="#b45309" font-size="11" font-weight="800">33% – 50%</text>
+
+            <rect x="244" y="38" width="82" height="40" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+            <text x="285" y="62" text-anchor="middle" fill="#be123c" font-size="11" font-weight="800">50% – 66%</text>
+
+            <rect x="328" y="38" width="112" height="40" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+            <text x="384" y="62" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="800">&gt; 66.7% (⅔)</text>
+
+            <line x1="157" y1="24" x2="157" y2="88" stroke="#d97706" stroke-width="2"/>
+            <line x1="327" y1="24" x2="327" y2="88" stroke="#dc2626" stroke-width="2"/>
+
+            <text x="88" y="104" text-anchor="middle" fill="#059669" font-size="9.5" font-weight="700">Safe &amp; Finalizing</text>
+            <text x="200" y="104" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="700">Finality Stalls</text>
+            <text x="285" y="104" text-anchor="middle" fill="#be123c" font-size="9.5" font-weight="700">Reorg Risk</text>
+            <text x="384" y="104" text-anchor="middle" fill="#dc2626" font-size="9.5" font-weight="700">Safety Break</text>
+
+            <text x="230" y="138" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="700">⅓ = Liveness Boundary  ·  ⅔ = Finality Safety Boundary</text>
+            <text x="230" y="158" text-anchor="middle" fill="#475569" font-size="10">Equivocating across conflicting chains is always slashable (≥⅓ stake burned).</text>
           </svg>
         </div>
+
         <div class="card">
-          <h3>🛡️ Defense Matrix</h3>
+          <h3>🛡️ Summary Defense Matrix</h3>
           <table class="cmp">
-            <thead><tr><th>Attack</th><th>Stake</th><th>Goal</th><th>Primary defense</th></tr></thead>
+            <thead><tr><th>Attack</th><th>Stake</th><th>Goal</th><th>Primary Defense</th></tr></thead>
             <tbody>
-              <tr><td>Balancing</td><td>~1–2%</td><td>Delay finality</td><td>Proposer boost (40%)</td></tr>
-              <tr><td>Ex-ante reorg</td><td>Proposer slot</td><td>Steal MEV</td><td>Proposer boost + attestation deadline</td></tr>
-              <tr><td>Avalanche</td><td>~30–40%</td><td>Flip head / justify fork</td><td>Late-message cutoff + ⅔ FFG</td></tr>
-              <tr><td>Liveness stall</td><td>&gt;⅓</td><td>Stop finality</td><td>Inactivity leak</td></tr>
-              <tr><td>Long-range</td><td>Historical keys</td><td>Rewrite deep history</td><td>Weak subjectivity checkpoints</td></tr>
-              <tr><td>Safety break</td><td>≥⅔</td><td>Finalize two chains</td><td>Slashing (economically irrational)</td></tr>
+              <tr><td>Balancing</td><td>~1–2%</td><td>Tie forks, stall finality</td><td>Proposer Boost (40%)</td></tr>
+              <tr><td>Ex-ante reorg</td><td>1 proposer slot</td><td>Steal MEV / censor</td><td>Proposer Boost + 2s cutoff</td></tr>
+              <tr><td>Avalanche</td><td>~30–40%</td><td>Burst-flip GHOST head</td><td>Vote deadlines + ⅔ FFG</td></tr>
+              <tr><td>Liveness stall</td><td>≥⅓</td><td>Halt finality</td><td>Quadratic Inactivity Leak</td></tr>
+              <tr><td>Long-range</td><td>Exited keys</td><td>Rewrite history</td><td>Weak subjectivity sync</td></tr>
+              <tr><td>Safety break</td><td>≥⅔</td><td>Finalize conflicting fork</td><td>Accountable slashing (≥⅓ burned)</td></tr>
             </tbody>
           </table>
-          <div class="note note-emerald mt"><strong>Design philosophy.</strong> Gasper does not try to make attacks impossible. It makes them either detectable and punishable (slashing) or slower than honest validators can react (proposer boost, attestation deadlines).</div>
         </div>
       </div>
     </div>
 
   </div>
 
-  <footer>Gasper / LMD-GHOST Fork Choice Visualizer · Ethereum Consensus Layer<br><span style="font-size:11px;">Educational model — validator counts and weights are simplified; thresholds and protocol names follow the beacon chain spec.</span></footer>
+  <footer>
+    <strong>Gasper / LMD-GHOST Fork Choice Visualizer</strong> · Ethereum Consensus Layer<br>
+    <span style="font-size:11px;">Educational interactive model — block weights and validator sets are simplified; protocol mechanics follow the Ethereum consensus specifications.</span>
+  </footer>
 
 <script>
-// ====== DATA ======
 const SCENARIOS = [
   {
     name: "Simple Majority",
-    desc: "Clear majority on one branch",
+    desc: "Clear majority (96 vs 64 ETH) picks B → D",
     blocks: [
       { id:'G', label:'Genesis', parent:null, slot:0, status:'finalized' },
       { id:'A', label:'A', parent:'G', slot:1, status:'justified' },
@@ -867,17 +1235,18 @@ const SCENARIOS = [
       { id:'E', label:'E', parent:'C', slot:3, status:'normal' },
     ],
     validators: [
-      { name:'V1', balance:32, vote:'D', color:'#3b82f6' },
-      { name:'V2', balance:32, vote:'D', color:'#8b5cf6' },
-      { name:'V3', balance:32, vote:'D', color:'#06b6d4' },
-      { name:'V4', balance:32, vote:'E', color:'#f59e0b' },
-      { name:'V5', balance:32, vote:'E', color:'#ec4899' },
+      { name:'V1', balance:32, vote:'D', color:'#2563eb' },
+      { name:'V2', balance:32, vote:'D', color:'#7c3aed' },
+      { name:'V3', balance:32, vote:'D', color:'#0891b2' },
+      { name:'V4', balance:32, vote:'E', color:'#d97706' },
+      { name:'V5', balance:32, vote:'E', color:'#db2777' },
     ],
-    justifiedRoot: 'A'
+    justifiedRoot: 'A',
+    boostCandidate: 'E'
   },
   {
     name: "Tight Race",
-    desc: "Near-equal weight — one vote difference",
+    desc: "3 vs 3 tie (96 vs 96 ETH) — flip one vote or toggle Boost",
     blocks: [
       { id:'G', label:'Genesis', parent:null, slot:0, status:'finalized' },
       { id:'A', label:'A', parent:'G', slot:1, status:'justified' },
@@ -887,18 +1256,19 @@ const SCENARIOS = [
       { id:'E', label:'E', parent:'C', slot:3, status:'normal' },
     ],
     validators: [
-      { name:'V1', balance:32, vote:'D', color:'#3b82f6' },
-      { name:'V2', balance:32, vote:'D', color:'#8b5cf6' },
-      { name:'V3', balance:32, vote:'D', color:'#06b6d4' },
-      { name:'V4', balance:32, vote:'E', color:'#f59e0b' },
-      { name:'V5', balance:32, vote:'E', color:'#ec4899' },
-      { name:'V6', balance:32, vote:'E', color:'#10b981' },
+      { name:'V1', balance:32, vote:'D', color:'#2563eb' },
+      { name:'V2', balance:32, vote:'D', color:'#7c3aed' },
+      { name:'V3', balance:32, vote:'D', color:'#0891b2' },
+      { name:'V4', balance:32, vote:'E', color:'#d97706' },
+      { name:'V5', balance:32, vote:'E', color:'#db2777' },
+      { name:'V6', balance:32, vote:'E', color:'#059669' },
     ],
-    justifiedRoot: 'A'
+    justifiedRoot: 'A',
+    boostCandidate: 'E'
   },
   {
-    name: "Deep Fork",
-    desc: "Three-way fork with different depths",
+    name: "Deep Fork (Heaviest Wins)",
+    desc: "Shorter branch F (96 ETH) beats deeper branch H (64 ETH)",
     blocks: [
       { id:'G', label:'Genesis', parent:null, slot:0, status:'finalized' },
       { id:'A', label:'A', parent:'G', slot:1, status:'justified' },
@@ -910,19 +1280,20 @@ const SCENARIOS = [
       { id:'H', label:'H', parent:'D', slot:4, status:'normal' },
     ],
     validators: [
-      { name:'V1', balance:32, vote:'H', color:'#3b82f6' },
-      { name:'V2', balance:32, vote:'D', color:'#8b5cf6' },
-      { name:'V3', balance:32, vote:'E', color:'#06b6d4' },
-      { name:'V4', balance:32, vote:'E', color:'#f59e0b' },
-      { name:'V5', balance:32, vote:'F', color:'#ec4899' },
-      { name:'V6', balance:32, vote:'F', color:'#10b981' },
-      { name:'V7', balance:32, vote:'F', color:'#ef4444' },
+      { name:'V1', balance:32, vote:'H', color:'#2563eb' },
+      { name:'V2', balance:32, vote:'D', color:'#7c3aed' },
+      { name:'V3', balance:32, vote:'E', color:'#0891b2' },
+      { name:'V4', balance:32, vote:'E', color:'#d97706' },
+      { name:'V5', balance:32, vote:'F', color:'#db2777' },
+      { name:'V6', balance:32, vote:'F', color:'#059669' },
+      { name:'V7', balance:32, vote:'F', color:'#dc2626' },
     ],
-    justifiedRoot: 'A'
+    justifiedRoot: 'A',
+    boostCandidate: 'H'
   },
   {
     name: "Cascading Finality",
-    desc: "GHOST starts from latest justified, not genesis",
+    desc: "GHOST anchors at Justified B (ep2), ignoring earlier finalized epochs",
     blocks: [
       { id:'G', label:'Genesis', parent:null, slot:0, status:'finalized' },
       { id:'A', label:'A (ep1)', parent:'G', slot:1, status:'finalized' },
@@ -933,305 +1304,537 @@ const SCENARIOS = [
       { id:'F', label:'F', parent:'D', slot:4, status:'normal' },
     ],
     validators: [
-      { name:'V1', balance:32, vote:'E', color:'#3b82f6' },
-      { name:'V2', balance:32, vote:'E', color:'#8b5cf6' },
-      { name:'V3', balance:32, vote:'E', color:'#06b6d4' },
-      { name:'V4', balance:32, vote:'E', color:'#f59e0b' },
-      { name:'V5', balance:32, vote:'F', color:'#ec4899' },
+      { name:'V1', balance:32, vote:'E', color:'#2563eb' },
+      { name:'V2', balance:32, vote:'E', color:'#7c3aed' },
+      { name:'V3', balance:32, vote:'E', color:'#0891b2' },
+      { name:'V4', balance:32, vote:'E', color:'#d97706' },
+      { name:'V5', balance:32, vote:'F', color:'#db2777' },
     ],
-    justifiedRoot: 'B'
+    justifiedRoot: 'B',
+    boostCandidate: 'F'
   }
 ];
 
-let currentScenario=0, state={}, ghostSteps=[], ghostStepIndex=-1, blockPositions={};
+let currentScenario = 0, state = {}, ghostSteps = [], ghostStepIndex = -1, blockPositions = {}, boostEnabled = false;
+const BOOST_ETH = 40;
 
-function init(){ renderScenarios(); loadScenario(0); renderEpochTimeline(); updateGauge(); }
+function init() {
+  renderScenarios();
+  loadScenario(0);
+  renderEpochTimeline();
+  updateGauge();
+}
 
-function renderScenarios(){
-  document.getElementById('scenarioList').innerHTML = SCENARIOS.map((s,i)=>`
+function renderScenarios() {
+  document.getElementById('scenarioList').innerHTML = SCENARIOS.map((s, i) => `
     <div class="scenario-btn" onclick="loadScenario(${i})" id="scenario-${i}">
       <div class="scenario-title">${s.name}</div>
       <div class="scenario-desc">${s.desc}</div>
     </div>`).join('');
 }
 
-function loadScenario(idx){
-  currentScenario=idx;
-  const s=SCENARIOS[idx];
-  state={blocks:JSON.parse(JSON.stringify(s.blocks)),validators:JSON.parse(JSON.stringify(s.validators)),justifiedRoot:s.justifiedRoot,selectedPath:[],head:null};
-  ghostSteps=[]; ghostStepIndex=-1;
-  document.querySelectorAll('.scenario-btn').forEach((el,i)=>el.classList.toggle('selected',i===idx));
-  document.getElementById('canvasTitle').textContent=`Fork Tree — ${s.name}`;
-  renderValidators(); runGHOST();
+function loadScenario(idx) {
+  currentScenario = idx;
+  const s = SCENARIOS[idx];
+  boostEnabled = false;
+  updateBoostBtn();
+  state = {
+    blocks: JSON.parse(JSON.stringify(s.blocks)),
+    validators: JSON.parse(JSON.stringify(s.validators)),
+    justifiedRoot: s.justifiedRoot,
+    boostCandidate: s.boostCandidate,
+    selectedPath: [],
+    head: null
+  };
+  ghostSteps = [];
+  ghostStepIndex = -1;
+  document.querySelectorAll('.scenario-btn').forEach((el, i) => el.classList.toggle('selected', i === idx));
+  document.getElementById('canvasTitle').textContent = `Fork Tree — ${s.name}`;
+  renderValidators();
+  runGHOST();
 }
 
-function getChildren(bid){ return state.blocks.filter(b=>b.parent===bid); }
-function isAncestor(aid,did){ const m={}; state.blocks.forEach(b=>m[b.id]=b); let c=did; while(c){if(c===aid)return true; c=m[c]?.parent;} return false; }
-function getWeight(bid){ let w=0; state.validators.forEach(v=>{if(isAncestor(bid,v.vote))w+=v.balance;}); return w; }
+function updateBoostBtn() {
+  const btn = document.getElementById('boostBtn');
+  if (!btn) return;
+  const target = SCENARIOS[currentScenario]?.boostCandidate || '';
+  btn.classList.toggle('active', boostEnabled);
+  btn.textContent = boostEnabled ? `⚡ Proposer Boost: +${BOOST_ETH}E on ${target}` : `⚡ Proposer Boost: OFF`;
+}
 
-function runGHOSTFull(){
-  const steps=[]; let head=state.justifiedRoot;
-  const byId={}; state.blocks.forEach(b=>byId[b.id]=b);
-  const lbl=id=>byId[id]?(byId[id].label||id):id;
-  const votersOf=id=>state.validators.filter(v=>isAncestor(id,v.vote));
-  const subtreeOf=id=>state.blocks.filter(b=>isAncestor(id,b.id)).map(b=>b.label||b.id);
-  const totalStake=state.validators.reduce((a,v)=>a+v.balance,0);
+function toggleBoost() {
+  boostEnabled = !boostEnabled;
+  updateBoostBtn();
+  runGHOST();
+}
+
+function getChildren(bid) { return state.blocks.filter(b => b.parent === bid); }
+function isAncestor(aid, did) {
+  const m = {}; state.blocks.forEach(b => m[b.id] = b);
+  let c = did;
+  while (c) { if (c === aid) return true; c = m[c]?.parent; }
+  return false;
+}
+function getWeight(bid) {
+  let w = 0;
+  state.validators.forEach(v => { if (isAncestor(bid, v.vote)) w += v.balance; });
+  if (boostEnabled && state.boostCandidate && isAncestor(bid, state.boostCandidate)) w += BOOST_ETH;
+  return w;
+}
+
+function runGHOSTFull() {
+  const steps = [];
+  let head = state.justifiedRoot;
+  const byId = {}; state.blocks.forEach(b => byId[b.id] = b);
+  const lbl = id => byId[id] ? (byId[id].label || id) : id;
+  const votersOf = id => state.validators.filter(v => isAncestor(id, v.vote));
+  const subtreeOf = id => state.blocks.filter(b => isAncestor(id, b.id)).map(b => b.label || b.id);
+  const totalStake = state.validators.reduce((a, v) => a + v.balance, 0);
 
   steps.push({
-    type:'start', block:head,
-    title:'Anchor at the justified checkpoint',
-    rule:'Casper FFG → GHOST',
-    msg:`Start from justified root: ${head}`,
-    why:`GHOST does <b>not</b> walk from genesis. It begins at the latest justified checkpoint because Casper FFG has already made everything before it economically final. Older blocks cannot become HEAD even if they later attract votes.`,
-    bullets:[
-      `Anchor: <b>${lbl(head)}</b> — slot ${byId[head]?.slot ?? '?'}, status ${byId[head]?.status ?? '?'}.`,
-      `Active stake in this scenario: <b>${totalStake} ETH</b> across ${state.validators.length} validators.`,
-      `Only descendants of ${lbl(head)} are candidates; earlier forks are out of scope.`
+    type: 'start', block: head,
+    title: 'Anchor at the justified checkpoint',
+    rule: 'Casper FFG → GHOST',
+    msg: `Start from justified root: ${lbl(head)}`,
+    why: `GHOST does <b>not</b> walk from Genesis. It begins at Casper FFG's latest justified checkpoint because everything before it is economically anchored and out of scope for reorgs.`,
+    bullets: [
+      `Anchor: <b>${lbl(head)}</b> (Slot ${byId[head]?.slot ?? '?'}, ${byId[head]?.status ?? '?'}).`,
+      `Active stake: <b>${totalStake} ETH</b> across ${state.validators.length} validators${boostEnabled ? ` (+${BOOST_ETH} ETH Proposer Boost on ${state.boostCandidate})` : ''}.`,
+      `Only descendants of ${lbl(head)} compete.`
     ]
   });
 
-  while(true){
-    const ch=getChildren(head);
-    if(!ch.length){
-      const path=[]; let c=head;
-      while(c){path.unshift(lbl(c)); c=byId[c]?.parent;}
-      const vs=votersOf(head);
+  while (true) {
+    const ch = getChildren(head);
+    if (!ch.length) {
+      const path = []; let c = head;
+      while (c) { path.unshift(lbl(c)); c = byId[c]?.parent; }
+      const vs = votersOf(head);
       steps.push({
-        type:'head', block:head,
-        title:'Leaf reached → HEAD selected',
-        rule:'Termination',
-        msg:`${head} is a leaf → HEAD selected!`,
-        why:`<b>${lbl(head)}</b> has no children, so the greedy walk stops. That block becomes the canonical HEAD handed to the execution client. HEAD is a fork-choice result, <b>not finality</b> — a later set of attestations can produce a different head before FFG finalizes a checkpoint.`,
-        bullets:[
+        type: 'head', block: head,
+        title: 'Leaf reached → HEAD selected',
+        rule: 'Termination',
+        msg: `${lbl(head)} is a leaf → Canonical HEAD selected!`,
+        why: `<b>${lbl(head)}</b> has no children, so the greedy walk finishes. This block is sent as <code>head</code> to the execution client via Engine API. Remember: HEAD is live fork choice, not finality.`,
+        bullets: [
           `Canonical path: <b>${path.join(' → ')}</b>.`,
-          `Weight behind HEAD: <b>${getWeight(head)} ETH</b>${vs.length?` from ${vs.map(v=>v.name).join(', ')}`:' (no latest votes in its subtree)'}.`,
-          `Justified root stays ${lbl(state.justifiedRoot)}; finalized history is unchanged.`
+          `Total subtree weight: <b>${getWeight(head)} ETH</b>${vs.length ? ` (${vs.map(v => v.name).join(', ')})` : ' (no latest votes)'}.`
         ]
       });
       break;
     }
 
-    const ws=ch.map(c=>({id:c.id,weight:getWeight(c.id),voters:votersOf(c.id),subtree:subtreeOf(c.id)}))
-               .sort((a,b)=>b.weight-a.weight);
-    const win=ws[0], second=ws[1];
-    const tie=!!second&&win.weight===second.weight;
-    const bullets=ws.map((w,i)=>`<b>${w.id}</b> — ${w.weight} ETH${w.voters.length?` (${w.voters.map(v=>v.name).join(', ')})`:' (no latest votes)'}; subtree: ${w.subtree.join(', ')}${i===0?' ← chosen':''}`);
-    if(tie){
-      bullets.push(`<b>Tie:</b> real clients resolve equal weights with a deterministic block-hash tie-break; this demo keeps the first listed child.`);
-    }else if(second){
-      const margin=win.weight-second.weight, pct=totalStake?Math.round(margin/totalStake*100):0;
-      bullets.push(`<b>Margin:</b> ${margin} ETH (${pct}% of active stake) — decisive under the heaviest-subtree rule.`);
-    }else{
-      bullets.push(`<b>Only child:</b> no rival branch, so GHOST simply follows it.`);
+    const ws = ch.map(c => ({ id: c.id, weight: getWeight(c.id), voters: votersOf(c.id), subtree: subtreeOf(c.id) }))
+                 .sort((a, b) => b.weight - a.weight);
+    const win = ws[0], second = ws[1];
+    const tie = !!second && win.weight === second.weight;
+    const bullets = ws.map((w, i) => `<b>${lbl(w.id)}</b> — ${w.weight} ETH${w.voters.length ? ` (${w.voters.map(v => v.name).join(', ')})` : ' (0 votes)'}; subtree [${w.subtree.join(', ')}]${i === 0 ? ' ← chosen' : ''}`);
+    if (tie) {
+      bullets.push(`<b>Tie:</b> Clients deterministically tie-break equal weights by block root hash.`);
+    } else if (second) {
+      const margin = win.weight - second.weight;
+      bullets.push(`<b>Margin:</b> +${margin} ETH over ${lbl(second.id)} — greedy rule locks into ${lbl(win.id)} and prunes rival branches.`);
+    } else {
+      bullets.push(`<b>Single child:</b> No rival fork at this depth; follow ${lbl(win.id)}.`);
     }
 
     steps.push({
-      type:'compare', block:head, children:ws, chosen:win.id,
-      title:`Compare children of ${lbl(head)}`,
-      rule:'Heaviest subtree',
-      msg:`At ${head}: ${ws.map(w=>`${w.id}(${w.weight})`).join(' vs ')} → pick ${win.id} (weight ${win.weight})`,
+      type: 'compare', block: head, children: ws, chosen: win.id,
+      title: `Compare children of ${lbl(head)}`,
+      rule: 'Heaviest Subtree',
+      msg: `At ${lbl(head)}: ${ws.map(w => `${lbl(w.id)} (${w.weight}E)`).join(' vs ')} → pick ${lbl(win.id)}`,
       why: tie
-        ? `${lbl(head)} has ${ch.length} children with <b>equal weight</b>. Every node must still agree on one branch, so Ethereum applies a deterministic tie-break instead of guessing.`
+        ? `${lbl(head)} has competing children with identical weight. Ethereum nodes apply a deterministic tie-break on block hash so all honest clients converge.`
         : second
-          ? `${lbl(head)} has ${ch.length} children. Each validator's <b>latest</b> attestation is counted exactly once and credited to the child that is an ancestor of the block it votes for — including votes for grandchildren. <b>${win.id}</b> attracts ${win.weight} ETH versus ${second.weight} ETH for ${second.id}, so the greedy rule commits to ${win.id} now and never revisits rejected branches.`
-          : `${lbl(head)} has a <b>single child</b>, ${win.id}. With no competing branch there is no weight comparison to make — GHOST follows it directly.`,
+          ? `Each validator's <b>latest</b> vote is credited upward to every ancestor in its subtree. <b>${lbl(win.id)}</b> leads with ${win.weight} ETH vs ${second.weight} ETH for ${lbl(second.id)}, so GHOST advances to ${lbl(win.id)}.`
+          : `${lbl(head)} has only one child (${lbl(win.id)}), so GHOST advances straight to it.`,
       bullets
     });
-    head=win.id;
+    head = win.id;
   }
   return steps;
 }
 
-function runGHOST(){
-  ghostSteps=runGHOSTFull(); ghostStepIndex=ghostSteps.length-1;
-  const hs=ghostSteps.find(s=>s.type==='head');
-  if(hs){state.head=hs.block; state.selectedPath=[]; const m={}; state.blocks.forEach(b=>m[b.id]=b); let c=state.head; while(c){state.selectedPath.push(c);c=m[c]?.parent;}}
-  renderTree(); renderWeightTable(); renderWeightChart(); renderTrace(); showStep(ghostSteps[ghostStepIndex],ghostStepIndex);
+function runGHOST() {
+  ghostSteps = runGHOSTFull();
+  ghostStepIndex = ghostSteps.length - 1;
+  const hs = ghostSteps.find(s => s.type === 'head');
+  if (hs) {
+    state.head = hs.block;
+    state.selectedPath = [];
+    const m = {}; state.blocks.forEach(b => m[b.id] = b);
+    let c = state.head;
+    while (c) { state.selectedPath.push(c); c = m[c]?.parent; }
+  }
+  renderTree(); renderWeightTable(); renderWeightChart(); renderTrace();
+  showStep(ghostSteps[ghostStepIndex], ghostStepIndex);
 }
 
-function stepGHOST(){
-  if(!ghostSteps.length)ghostSteps=runGHOSTFull();
-  ghostStepIndex++; if(ghostStepIndex>=ghostSteps.length)ghostStepIndex=0;
-  state.selectedPath=[]; state.head=null;
-  for(let i=0;i<=ghostStepIndex;i++){const s=ghostSteps[i]; if(s.type==='start'||s.type==='compare'){if(!state.selectedPath.includes(s.block))state.selectedPath.push(s.block);} if(s.type==='compare'&&!state.selectedPath.includes(s.chosen))state.selectedPath.push(s.chosen); if(s.type==='head'){state.head=s.block;if(!state.selectedPath.includes(s.block))state.selectedPath.push(s.block);}}
-  renderTree(); renderWeightTable(); renderWeightChart(); renderTrace(); showStep(ghostSteps[ghostStepIndex],ghostStepIndex);
+function stepGHOST() {
+  if (!ghostSteps.length) ghostSteps = runGHOSTFull();
+  ghostStepIndex++;
+  if (ghostStepIndex >= ghostSteps.length) ghostStepIndex = 0;
+  state.selectedPath = []; state.head = null;
+  for (let i = 0; i <= ghostStepIndex; i++) {
+    const s = ghostSteps[i];
+    if (s.type === 'start' || s.type === 'compare') {
+      if (!state.selectedPath.includes(s.block)) state.selectedPath.push(s.block);
+    }
+    if (s.type === 'compare' && !state.selectedPath.includes(s.chosen)) state.selectedPath.push(s.chosen);
+    if (s.type === 'head') {
+      state.head = s.block;
+      if (!state.selectedPath.includes(s.block)) state.selectedPath.push(s.block);
+    }
+  }
+  renderTree(); renderWeightTable(); renderWeightChart(); renderTrace();
+  showStep(ghostSteps[ghostStepIndex], ghostStepIndex);
 }
 
-function resetGHOST(){ ghostStepIndex=-1; state.selectedPath=[]; state.head=null; document.getElementById('stepInfo').style.display='none'; renderTree(); renderWeightTable(); renderWeightChart(); renderTrace(); }
+function resetGHOST() {
+  ghostStepIndex = -1;
+  state.selectedPath = [];
+  state.head = null;
+  document.getElementById('stepInfo').style.display = 'none';
+  renderTree(); renderWeightTable(); renderWeightChart(); renderTrace();
+}
 
-function showStep(s,i){
-  if(!s)return;
-  const box=document.getElementById('stepInfo'); box.style.display='block'; box.scrollTop=0;
-  document.getElementById('stepText').innerHTML=`
+function showStep(s, i) {
+  if (!s) return;
+  const box = document.getElementById('stepInfo');
+  box.style.display = 'block';
+  document.getElementById('stepText').innerHTML = `
     <div class="step-head">
-      <span class="step-badge">STEP ${i+1}</span>
-      <span class="step-title">${s.title||s.msg}</span>
-      ${s.rule?`<span class="step-rule">${s.rule}</span>`:''}
+      <span class="step-badge">STEP ${i + 1} / ${ghostSteps.length}</span>
+      <span class="step-title">${s.title || s.msg}</span>
+      ${s.rule ? `<span class="step-rule">${s.rule}</span>` : ''}
     </div>
     <div class="step-msg">${s.msg}</div>
-    <div class="step-why">${s.why||''}</div>
-    ${s.bullets&&s.bullets.length?`<ul class="step-list">${s.bullets.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`;
+    <div class="step-why">${s.why || ''}</div>
+    ${s.bullets && s.bullets.length ? `<ul class="step-list">${s.bullets.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
 }
 
-function renderWeightChart(){
-  const el=document.getElementById('weightChart'); if(!el||!state.blocks)return;
-  const rows=state.blocks.map(b=>({b,w:getWeight(b.id),vs:state.validators.filter(v=>isAncestor(b.id,v.vote))}));
-  const max=Math.max(1,...rows.map(r=>r.w));
-  el.innerHTML=rows.map(r=>{
-    const segs=r.vs.map(v=>`<div class="bar-seg" style="width:${(v.balance/max)*100}%;background:${v.color};" title="${v.name} → ${r.b.id} (${v.balance} ETH)"></div>`).join('');
-    const bc=state.head===r.b.id?'var(--amber)':(state.selectedPath.includes(r.b.id)?'var(--blue)':'var(--border)');
-    return `<div class="bar-row"><span class="bold" style="color:${bc};">${r.b.label}</span><div class="bar-track" style="border-color:${bc};">${segs}</div><span class="bar-num">${r.w} ETH</span></div>`;
+function renderWeightChart() {
+  const el = document.getElementById('weightChart'); if (!el || !state.blocks) return;
+  const rows = state.blocks.map(b => ({ b, w: getWeight(b.id), vs: state.validators.filter(v => isAncestor(b.id, v.vote)) }));
+  const max = Math.max(1, ...rows.map(r => r.w));
+  el.innerHTML = rows.map(r => {
+    const segs = r.vs.map(v => `<div class="bar-seg" style="width:${(v.balance / max) * 100}%;background:${v.color};" title="${v.name} → ${r.b.id} (${v.balance} ETH)"></div>`).join('');
+    const boostSeg = (boostEnabled && state.boostCandidate && isAncestor(r.b.id, state.boostCandidate))
+      ? `<div class="bar-seg" style="width:${(BOOST_ETH / max) * 100}%;background:#f59e0b;" title="Proposer Boost (+${BOOST_ETH} ETH)"></div>` : '';
+    const bc = state.head === r.b.id ? 'var(--amber)' : (state.selectedPath.includes(r.b.id) ? 'var(--blue)' : 'var(--border)');
+    return `<div class="bar-row"><span class="bold" style="color:${bc === 'var(--border)' ? 'var(--fg)' : bc};">${r.b.label}</span><div class="bar-track" style="border-color:${bc};">${segs}${boostSeg}</div><span class="bar-num">${r.w} ETH</span></div>`;
   }).join('');
 }
 
-function renderTrace(){
-  const el=document.getElementById('tracePanel'); if(!el)return;
-  if(ghostStepIndex<0||!ghostSteps.length){el.innerHTML='<div class="xsmall c-muted">Press <b>▶ Run GHOST</b> or <b>⏭ Step</b> to see the greedy decision walk and the reasoning behind every choice.</div>';return;}
-  el.innerHTML=ghostSteps.slice(0,ghostStepIndex+1).map((s,i)=>{
-    const head=s.type==='head', current=i===ghostStepIndex;
-    const bulletHtml=s.bullets&&s.bullets.length?`<ul>${s.bullets.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
-    return `<details class="trace-step ${current?'current':''}" ${current?'open':''}>
+function renderTrace() {
+  const el = document.getElementById('tracePanel'); if (!el) return;
+  if (ghostStepIndex < 0 || !ghostSteps.length) {
+    el.innerHTML = '<div class="xsmall c-muted">Press <b>▶ Run GHOST</b> or <b>⏭ Step</b> to inspect the greedy walk from justified checkpoint to HEAD.</div>';
+    return;
+  }
+  el.innerHTML = ghostSteps.slice(0, ghostStepIndex + 1).map((s, i) => {
+    const head = s.type === 'head', current = i === ghostStepIndex;
+    const bulletHtml = s.bullets && s.bullets.length ? `<ul>${s.bullets.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+    return `<details class="trace-step ${current ? 'current' : ''}" ${current ? 'open' : ''}>
       <summary>
-        <span class="trace-num" style="background:${head?'rgba(245,158,11,0.15)':'rgba(59,130,246,0.15)'};color:${head?'#fbbf24':'#60a5fa'};">${i+1}</span>
-        <span class="trace-title">${s.title||s.msg}</span>
+        <span class="trace-num" style="background:${head ? 'var(--amber-soft)' : 'var(--blue-soft)'};color:${head ? '#b45309' : 'var(--blue)'};border:1px solid ${head ? 'var(--amber-border)' : 'var(--blue-border)'};">${i + 1}</span>
+        <span class="trace-title">${s.title || s.msg}</span>
       </summary>
       <div class="trace-body">
-        ${s.rule?`<span class="rule-tag">${s.rule}</span>`:''}
-        <div>${s.msg}</div>
-        <div style="margin-top:5px;">${s.why||''}</div>
+        ${s.rule ? `<span class="rule-tag">${s.rule}</span>` : ''}
+        <div class="c-fg bold">${s.msg}</div>
+        <div style="margin-top:4px;">${s.why || ''}</div>
         ${bulletHtml}
       </div>
     </details>`;
   }).join('');
 }
 
-function renderEpochTimeline(){
-  const el=document.getElementById('epochTimeline'); if(!el)return;
-  const colors=['#3b82f6','#8b5cf6','#06b6d4','#f59e0b'],cell=22,gap=3,x0=30;
-  let s='<svg viewBox="0 0 860 185" class="diagram"><defs><marker id="et" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="var(--muted)"/></marker></defs>';
-  s+='<text x="30" y="24" fill="var(--muted)" font-size="9">An attestation for slot n is normally included in slot n+1 — fork choice always sees slightly delayed votes.</text>';
-  for(let g=0;g<4;g++){
-    const x=x0+g*8*(cell+gap),w=8*(cell+gap)-gap;
-    s+=`<rect x="${x}" y="40" width="${w}" height="18" rx="4" fill="${colors[g]}1f" stroke="${colors[g]}"/>`;
-    s+=`<text x="${x+w/2}" y="53" text-anchor="middle" fill="${colors[g]}" font-size="8">COMMITTEE ${g}</text>`;
+function renderEpochTimeline() {
+  const el = document.getElementById('epochTimeline'); if (!el) return;
+  const colors = ['#2563eb', '#7c3aed', '#0891b2', '#d97706'];
+  const fills  = ['#eff6ff', '#f5f3ff', '#ecfeff', '#fffbeb'];
+  const cell = 23, gap = 3, x0 = 24;
+  let s = '<svg viewBox="0 0 880 192" class="diagram"><defs><marker id="et" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#7c3aed"/></marker></defs>';
+  s += '<text x="24" y="20" fill="#475569" font-size="10.5" font-weight="600">32 validator committees vote once per slot (0..31); attestations are included in the next slot.</text>';
+  for (let g = 0; g < 4; g++) {
+    const x = x0 + g * 8 * (cell + gap), w = 8 * (cell + gap) - gap;
+    s += `<rect x="${x}" y="36" width="${w}" height="20" rx="5" fill="${fills[g]}" stroke="${colors[g]}" stroke-width="1.3"/>`;
+    s += `<text x="${x + w / 2}" y="50" text-anchor="middle" fill="${colors[g]}" font-size="9.5" font-weight="800">SUB-EPOCH QUARTER ${g + 1}</text>`;
   }
-  for(let i=0;i<32;i++){
-    const x=x0+i*(cell+gap),c=colors[Math.floor(i/8)];
-    s+=`<rect x="${x}" y="68" width="${cell}" height="26" rx="4" fill="${c}22" stroke="${c}"/>`;
-    s+=`<text x="${x+cell/2}" y="85" text-anchor="middle" fill="var(--muted)" font-size="8">${i}</text>`;
+  for (let i = 0; i < 32; i++) {
+    const q = Math.floor(i / 8), x = x0 + i * (cell + gap);
+    s += `<rect x="${x}" y="66" width="${cell}" height="28" rx="5" fill="${fills[q]}" stroke="${colors[q]}" stroke-width="1.3"/>`;
+    s += `<text x="${x + cell / 2}" y="84" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="700">${i}</text>`;
   }
-  s+='<line x1="30" y1="108" x2="827" y2="108" stroke="var(--purple)" stroke-width="1.5"/>';
-  s+='<line x1="30" y1="103" x2="30" y2="113" stroke="var(--purple)"/><line x1="827" y1="103" x2="827" y2="113" stroke="var(--purple)"/>';
-  s+='<text x="428" y="126" text-anchor="middle" fill="#c084fc" font-size="10" font-weight="700">EPOCH N — 32 SLOTS × 12 s = 384 s ≈ 6.4 min</text>';
-  s+='<line x1="428" y1="132" x2="428" y2="146" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#et)"/>';
-  s+='<rect x="250" y="150" width="356" height="26" rx="7" fill="rgba(168,85,247,0.1)" stroke="var(--purple)"/>';
-  s+='<text x="428" y="167" text-anchor="middle" fill="#c084fc" font-size="9" font-weight="700">EPOCH BOUNDARY — tally links → justify / finalize → shuffle committees</text>';
-  s+='</svg>';
-  el.innerHTML=s;
+  s += '<line x1="24" y1="112" x2="852" y2="112" stroke="#7c3aed" stroke-width="2"/>';
+  s += '<line x1="24" y1="106" x2="24" y2="118" stroke="#7c3aed" stroke-width="2"/><line x1="852" y1="106" x2="852" y2="118" stroke="#7c3aed" stroke-width="2"/>';
+  s += '<text x="438" y="132" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="800">EPOCH N — 32 SLOTS × 12s = 384s (6.4 MINUTES)</text>';
+  s += '<line x1="438" y1="138" x2="438" y2="152" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#et)"/>';
+  s += '<rect x="210" y="155" width="456" height="30" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>';
+  s += '<text x="438" y="174" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="800">EPOCH BOUNDARY — Tally FFG Links → Justify / Finalize → Shuffle Next Epoch</text>';
+  s += '</svg>';
+  el.innerHTML = s;
 }
 
-function updateGauge(){
-  const input=document.getElementById('participation'); if(!input)return;
-  const pct=Number(input.value),fill=document.getElementById('gaugeFill'),verdict=document.getElementById('gaugeVerdict');
-  fill.style.width=pct+'%';
-  if(pct>=66.7){
-    fill.style.background='linear-gradient(90deg, var(--emerald), var(--purple))';
-    verdict.style.background='rgba(16,185,129,0.12)'; verdict.style.color='#6ee7b7';
-    verdict.innerHTML=`✅ ${pct}% ≥ ⅔ — supermajority link forms. Target checkpoint is justified; its parent is finalized if the target is the next epoch.`;
-  }else{
-    fill.style.background='linear-gradient(90deg, var(--blue), var(--amber))';
-    verdict.style.background='rgba(239,68,68,0.10)'; verdict.style.color='#f87171';
-    verdict.innerHTML=`❌ ${pct}% &lt; ⅔ — no supermajority link. The checkpoint stays unjustified and finality cannot advance.`;
+function updateGauge() {
+  const input = document.getElementById('participation'); if (!input) return;
+  const pct = Number(input.value), fill = document.getElementById('gaugeFill'), verdict = document.getElementById('gaugeVerdict');
+  fill.style.width = pct + '%';
+  if (pct >= 66.7) {
+    fill.style.background = 'linear-gradient(90deg, #059669, #7c3aed)';
+    verdict.style.background = '#ecfdf5';
+    verdict.style.borderColor = '#6ee7b7';
+    verdict.style.color = '#065f46';
+    verdict.innerHTML = `✅ ${pct}% ≥ ⅔ — Supermajority link forms! Target checkpoint is Justified; its parent Finalizes if consecutive.`;
+  } else {
+    fill.style.background = 'linear-gradient(90deg, #2563eb, #d97706)';
+    verdict.style.background = '#fef2f2';
+    verdict.style.borderColor = '#fca5a5';
+    verdict.style.color = '#991b1b';
+    verdict.innerHTML = `❌ ${pct}% &lt; ⅔ — Quorum not met. Checkpoint stays Unjustified and finality pauses (GHOST stays live).`;
   }
 }
 
-function renderTree(){
-  const canvas=document.getElementById('treeCanvas'); const ctx=canvas.getContext('2d'); const dpr=window.devicePixelRatio||1;
-  const cw=canvas.clientWidth, ch=canvas.clientHeight; canvas.width=cw*dpr; canvas.height=ch*dpr; ctx.scale(dpr,dpr);
-  ctx.clearRect(0,0,cw,ch);
-  const blocks=state.blocks, byId={}; blocks.forEach(b=>byId[b.id]=b);
-  const sg={}; blocks.forEach(b=>{if(!sg[b.slot])sg[b.slot]=[];sg[b.slot].push(b);});
-  const slots=Object.keys(sg).map(Number).sort((a,b)=>a-b);
-  const px=80,py=60,ss=(cw-2*px)/Math.max(slots.length-1,1);
-  blockPositions={};
-  slots.forEach((sl,si)=>{const g=sg[sl],x=px+si*ss,th=ch-2*py,gs=th/(g.length+1); g.forEach((b,gi)=>{blockPositions[b.id]={x,y:py+(gi+1)*gs};});});
+function drawPill(ctx, x, y, text, bg, border, fg, font = '700 10px Inter, system-ui') {
+  ctx.font = font;
+  const tw = ctx.measureText(text).width;
+  const pw = tw + 14, ph = 18;
+  ctx.beginPath();
+  ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 9);
+  ctx.fillStyle = bg; ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 0.5);
+}
 
-  ctx.font='11px system-ui'; ctx.fillStyle='#71717a'; ctx.textAlign='center';
-  slots.forEach((sl,si)=>ctx.fillText(`Slot ${sl}`,px+si*ss,20));
+function renderTree() {
+  const canvas = document.getElementById('treeCanvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const cw = canvas.clientWidth, ch = canvas.clientHeight;
+  canvas.width = cw * dpr; canvas.height = ch * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cw, ch);
 
-  blocks.forEach(b=>{if(!b.parent)return; const f=blockPositions[b.parent],t=blockPositions[b.id]; if(!f||!t)return;
-    const onP=state.selectedPath.includes(b.id)&&state.selectedPath.includes(b.parent);
-    ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.bezierCurveTo((f.x+t.x)/2,f.y,(f.x+t.x)/2,t.y,t.x,t.y);
-    if(onP){ctx.strokeStyle='#3b82f6';ctx.lineWidth=3;ctx.shadowColor='rgba(59,130,246,0.4)';ctx.shadowBlur=8;}
-    else{ctx.strokeStyle='#2a2d38';ctx.lineWidth=1.5;ctx.shadowBlur=0;}
-    ctx.stroke(); ctx.shadowBlur=0;
+  const blocks = state.blocks, byId = {}; blocks.forEach(b => byId[b.id] = b);
+  const sg = {}; blocks.forEach(b => { if (!sg[b.slot]) sg[b.slot] = []; sg[b.slot].push(b); });
+  const slots = Object.keys(sg).map(Number).sort((a, b) => a - b);
+  const px = 86, py = 74, ss = (cw - 2 * px) / Math.max(slots.length - 1, 1);
+  blockPositions = {};
+
+  slots.forEach((sl, si) => {
+    const g = sg[sl], x = px + si * ss, th = ch - 2 * py, gs = th / (g.length + 1);
+    g.forEach((b, gi) => { blockPositions[b.id] = { x, y: py + (gi + 1) * gs }; });
   });
 
-  const R=28;
-  blocks.forEach(b=>{const p=blockPositions[b.id]; if(!p)return;
-    const onP=state.selectedPath.includes(b.id), isH=state.head===b.id;
-    ctx.beginPath(); ctx.arc(p.x,p.y,R,0,Math.PI*2);
-    let fc='rgba(42,45,56,0.8)',sc='#3f4251',sw=1.5;
-    if(b.status==='finalized'){fc='rgba(16,185,129,0.15)';sc='#10b981';sw=2;}
-    else if(b.status==='justified'){fc='rgba(168,85,247,0.15)';sc='#a855f7';sw=2;}
-    if(onP&&b.status==='normal'){fc='rgba(59,130,246,0.15)';sc='#3b82f6';sw=2;}
-    if(isH){fc='rgba(245,158,11,0.2)';sc='#f59e0b';sw=3;ctx.shadowColor='rgba(245,158,11,0.4)';ctx.shadowBlur=12;}
-    ctx.fillStyle=fc; ctx.fill(); ctx.strokeStyle=sc; ctx.lineWidth=sw; ctx.stroke(); ctx.shadowBlur=0;
-    ctx.fillStyle=isH?'#fbbf24':(onP?'#60a5fa':'#e4e4e7'); ctx.font=`${isH?'bold ':''}13px system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(b.label,p.x,p.y);
-    if(b.status==='finalized'){ctx.fillStyle='#10b981';ctx.font='9px system-ui';ctx.fillText('FINALIZED',p.x,p.y+R+12);}
-    else if(b.status==='justified'){ctx.fillStyle='#a855f7';ctx.font='9px system-ui';ctx.fillText('JUSTIFIED',p.x,p.y+R+12);}
-    if(isH){ctx.fillStyle='#f59e0b';ctx.font='bold 10px system-ui';ctx.fillText('HEAD ★',p.x,p.y-R-10);}
-    const w=getWeight(b.id); if(w>0){ctx.fillStyle='#06b6d4';ctx.font='bold 10px system-ui';ctx.fillText(`${w}`,p.x+R+8,p.y-6);ctx.fillStyle='#71717a';ctx.font='8px system-ui';ctx.fillText('ETH',p.x+R+8,p.y+6);}
+  // 1. Slot grid guides & headers
+  slots.forEach((sl, si) => {
+    const x = px + si * ss;
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(x, 38); ctx.lineTo(x, ch - 18);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+    drawPill(ctx, x, 20, `Slot ${sl}`, '#f1f5f9', '#cbd5e1', '#475569', '700 10.5px Inter, system-ui');
   });
 
-  state.validators.forEach((v,vi)=>{const tp=blockPositions[v.vote]; if(!tp)return;
-    const a=-Math.PI/2+(vi/state.validators.length)*Math.PI*0.8-0.3, d=R+18;
-    const vx=tp.x+Math.cos(a)*d, vy=tp.y+Math.sin(a)*d;
-    ctx.beginPath();ctx.moveTo(vx,vy);ctx.lineTo(tp.x+Math.cos(a)*R,tp.y+Math.sin(a)*R);ctx.strokeStyle=v.color+'60';ctx.lineWidth=1;ctx.stroke();
-    ctx.beginPath();ctx.arc(vx,vy,5,0,Math.PI*2);ctx.fillStyle=v.color;ctx.fill();
-    ctx.fillStyle=v.color;ctx.font='8px system-ui';ctx.textAlign='center';ctx.fillText(v.name,vx,vy-8);
+  // 2. Justified anchor vertical boundary line
+  const jrPos = blockPositions[state.justifiedRoot];
+  if (jrPos) {
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(jrPos.x, 42); ctx.lineTo(jrPos.x, ch - 14);
+    ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.restore();
+    ctx.font = '700 10px Inter, system-ui'; ctx.fillStyle = '#7c3aed'; ctx.textAlign = 'center';
+    ctx.fillText('▼ GHOST starts here', jrPos.x, ch - 10);
+  }
+
+  // 3. Edges with directional highlight & weight width scaling
+  const maxW = Math.max(32, ...blocks.map(b => getWeight(b.id)));
+  blocks.forEach(b => {
+    if (!b.parent) return;
+    const f = blockPositions[b.parent], t = blockPositions[b.id];
+    if (!f || !t) return;
+    const onP = state.selectedPath.includes(b.id) && state.selectedPath.includes(b.parent);
+    const bw = getWeight(b.id);
+    ctx.beginPath();
+    ctx.moveTo(f.x, f.y);
+    ctx.bezierCurveTo((f.x + t.x) / 2, f.y, (f.x + t.x) / 2, t.y, t.x, t.y);
+    if (onP) {
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = 'rgba(37, 99, 235, 0.22)';
+      ctx.shadowBlur = 8;
+    } else {
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = bw > 0 ? 1.8 + (bw / maxW) * 1.5 : 1.5;
+      ctx.shadowBlur = 0;
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  });
+
+  // 4. Blocks (R = 30)
+  const R = 30;
+  blocks.forEach(b => {
+    const p = blockPositions[b.id]; if (!p) return;
+    const onP = state.selectedPath.includes(b.id), isH = state.head === b.id;
+    const isBoosted = boostEnabled && state.boostCandidate === b.id;
+
+    ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, Math.PI * 2);
+    let fc = '#f8fafc', sc = '#94a3b8', sw = 1.8, tc = '#334155';
+    if (b.status === 'finalized') { fc = '#ecfdf5'; sc = '#059669'; sw = 2.2; tc = '#065f46'; }
+    else if (b.status === 'justified') { fc = '#f5f3ff'; sc = '#7c3aed'; sw = 2.4; tc = '#5b21b6'; }
+    if (onP && b.status === 'normal') { fc = '#eff6ff'; sc = '#2563eb'; sw = 2.5; tc = '#1d4ed8'; }
+    if (isH) {
+      fc = '#fffbeb'; sc = '#d97706'; sw = 3.2; tc = '#92400e';
+      ctx.shadowColor = 'rgba(217, 119, 6, 0.25)'; ctx.shadowBlur = 12;
+    }
+    ctx.fillStyle = fc; ctx.fill();
+    ctx.strokeStyle = sc; ctx.lineWidth = sw; ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Label + subtree weight cleanly inside the circle
+    const w = getWeight(b.id);
+    ctx.fillStyle = tc;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (w > 0 && b.label.length <= 7) {
+      ctx.font = `${isH ? '800' : '700'} 13px Inter, system-ui`;
+      ctx.fillText(b.label, p.x, p.y - 6);
+      ctx.font = '700 9.5px Inter, system-ui';
+      ctx.fillStyle = '#0891b2';
+      ctx.fillText(`${w} ETH`, p.x, p.y + 10);
+    } else {
+      ctx.font = `${isH ? '800' : '700'} 12px Inter, system-ui`;
+      ctx.fillText(b.label, p.x, p.y);
+    }
+
+    // Status pill cleanly ABOVE or BELOW (zero overlap with votes)
+    if (isH) {
+      drawPill(ctx, p.x, p.y - R - 15, 'HEAD ★', '#fef3c7', '#d97706', '#92400e', '800 10px Inter, system-ui');
+    } else if (isBoosted) {
+      drawPill(ctx, p.x, p.y - R - 15, `⚡ +${BOOST_ETH}E`, '#fffbeb', '#f59e0b', '#b45309', '700 9.5px Inter, system-ui');
+    }
+
+    if (b.status === 'finalized') {
+      drawPill(ctx, p.x, p.y + R + 14, 'FINALIZED', '#ecfdf5', '#6ee7b7', '#065f46', '700 9px Inter, system-ui');
+    } else if (b.status === 'justified') {
+      drawPill(ctx, p.x, p.y + R + 14, 'JUSTIFIED', '#f5f3ff', '#c4b5fd', '#5b21b6', '700 9px Inter, system-ui');
+    }
+  });
+
+  // 5. Group validator chips cleanly per target block on the RIGHT arc so they NEVER overlap HEAD/FINALIZED pills
+  const votesByBlock = {};
+  state.validators.forEach(v => {
+    if (!votesByBlock[v.vote]) votesByBlock[v.vote] = [];
+    votesByBlock[v.vote].push(v);
+  });
+  Object.entries(votesByBlock).forEach(([bid, vs]) => {
+    const tp = blockPositions[bid]; if (!tp) return;
+    const n = vs.length;
+    vs.forEach((v, idx) => {
+      const spread = Math.min(1.25, 0.42 * Math.max(1, n - 1));
+      const a = n === 1 ? 0 : (-spread / 2 + (idx / (n - 1)) * spread);
+      const dist = R + 24;
+      const vx = tp.x + Math.cos(a) * dist;
+      const vy = tp.y + Math.sin(a) * dist;
+      ctx.beginPath();
+      ctx.moveTo(tp.x + Math.cos(a) * R, tp.y + Math.sin(a) * R);
+      ctx.lineTo(vx, vy);
+      ctx.strokeStyle = v.color;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Validator chip
+      ctx.beginPath();
+      ctx.roundRect(vx - 11, vy - 8, 22, 16, 8);
+      ctx.fillStyle = v.color; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 9px Inter, system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(v.name, vx, vy + 0.5);
+    });
   });
 }
 
-function renderValidators(){
-  const p=document.getElementById('validatorPanel'), ids=state.blocks.map(b=>b.id);
-  p.innerHTML=state.validators.map((v,i)=>`<div class="vrow"><div class="vdot" style="background:${v.color};"></div><span class="vname">${v.name}</span><span class="vbal">${v.balance}E</span><select class="vsel" onchange="changeVote(${i},this.value)">${ids.map(id=>`<option value="${id}"${v.vote===id?' selected':''}>${id}</option>`).join('')}</select></div>`).join('');
+function renderValidators() {
+  const p = document.getElementById('validatorPanel'), ids = state.blocks.map(b => b.id);
+  p.innerHTML = state.validators.map((v, i) => `
+    <div class="vrow">
+      <div class="vdot" style="background:${v.color};"></div>
+      <span class="vname">${v.name}</span>
+      <span class="vbal">${v.balance} ETH</span>
+      <select class="vsel" onchange="changeVote(${i}, this.value)">
+        ${ids.map(id => `<option value="${id}"${v.vote === id ? ' selected' : ''}>${id}</option>`).join('')}
+      </select>
+    </div>`).join('');
 }
 
-function renderWeightTable(){
-  document.getElementById('weightTable').innerHTML=state.blocks.map(b=>{
-    const w=getWeight(b.id),isH=state.head===b.id,onP=state.selectedPath.includes(b.id);
-    const bc=isH?'var(--amber)':(onP?'var(--blue)':'var(--border)');
-    const bg=isH?'rgba(245,158,11,0.1)':(onP?'rgba(59,130,246,0.05)':'var(--bg)');
-    const vs=state.validators.filter(v=>isAncestor(b.id,v.vote)).map(v=>v.name).join(', ');
-    return `<div class="wcard" style="border-color:${bc};background:${bg};"><div class="wcard-head"><span class="bold" style="color:${isH?'var(--amber)':'var(--fg)'};">${b.label}${isH?' ★':''}</span><span class="bold c-cyan">${w} ETH</span></div><div class="wcard-voters">${vs||'—'}</div></div>`;
+function renderWeightTable() {
+  document.getElementById('weightTable').innerHTML = state.blocks.map(b => {
+    const w = getWeight(b.id), isH = state.head === b.id, onP = state.selectedPath.includes(b.id);
+    const bc = isH ? 'var(--amber)' : (onP ? 'var(--blue)' : 'var(--border)');
+    const bg = isH ? 'var(--amber-soft)' : (onP ? 'var(--blue-soft)' : 'var(--surface)');
+    const vs = state.validators.filter(v => isAncestor(b.id, v.vote)).map(v => v.name);
+    if (boostEnabled && state.boostCandidate && isAncestor(b.id, state.boostCandidate)) vs.push(`⚡+${BOOST_ETH}E`);
+    return `<div class="wcard" style="border-color:${bc};background:${bg};">
+      <div class="wcard-head">
+        <span class="bold" style="color:${isH ? '#b45309' : 'var(--fg)'};">${b.label}${isH ? ' ★' : ''}</span>
+        <span class="bold c-cyan">${w} ETH</span>
+      </div>
+      <div class="wcard-voters">${vs.join(', ') || 'No votes'}</div>
+    </div>`;
   }).join('');
 }
 
-function changeVote(i,bid){state.validators[i].vote=bid;runGHOST();}
-
-function switchTab(id){
-  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('tab-'+id).classList.add('active');
-  event.target.classList.add('active');
-  if(id==='interactive')setTimeout(()=>renderTree(),50);
+function changeVote(i, bid) {
+  state.validators[i].vote = bid;
+  runGHOST();
 }
 
-// Tooltip
-const cvs=document.getElementById('treeCanvas'), ttp=document.getElementById('tooltip');
-cvs.addEventListener('mousemove',e=>{
-  const r=cvs.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top; let hit=null;
-  for(const b of state.blocks||[]){const p=blockPositions[b.id];if(!p)continue;if((mx-p.x)**2+(my-p.y)**2<28*28){hit=b;break;}}
-  if(hit){const w=getWeight(hit.id),vs=state.validators.filter(v=>isAncestor(hit.id,v.vote));
-    ttp.innerHTML=`<div style="color:var(--fg);font-weight:700;margin-bottom:4px;">Block ${hit.label}</div><div>Slot: ${hit.slot}</div><div>Status: <span style="color:${hit.status==='finalized'?'var(--emerald)':hit.status==='justified'?'var(--purple)':'var(--fg)'};">${hit.status}</span></div><div>Subtree weight: <span style="color:var(--cyan);font-weight:700;">${w} ETH</span></div><div>Voters: ${vs.length?vs.map(v=>`<span style="color:${v.color};">${v.name}</span>`).join(', '):'—'}</div>${state.head===hit.id?'<div style="color:var(--amber);font-weight:700;margin-top:4px;">★ GHOST HEAD</div>':''}`;
-    ttp.style.left=(e.clientX-cvs.closest('.canvas-wrap').getBoundingClientRect().left+15)+'px';
-    ttp.style.top=(e.clientY-cvs.closest('.canvas-wrap').getBoundingClientRect().top-10)+'px';
-    ttp.classList.add('show');cvs.style.cursor='pointer';
-  }else{ttp.classList.remove('show');cvs.style.cursor='default';}
+function switchTab(id, btnEl) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${id}"]`);
+  if (targetBtn) targetBtn.classList.add('active');
+  if (id === 'interactive') setTimeout(() => renderTree(), 40);
+}
+
+// Canvas Hover Tooltip
+const cvs = document.getElementById('treeCanvas'), ttp = document.getElementById('tooltip');
+cvs.addEventListener('mousemove', e => {
+  const r = cvs.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  let hit = null;
+  for (const b of state.blocks || []) {
+    const p = blockPositions[b.id]; if (!p) continue;
+    if ((mx - p.x) ** 2 + (my - p.y) ** 2 <= 32 * 32) { hit = b; break; }
+  }
+  if (hit) {
+    const w = getWeight(hit.id), vs = state.validators.filter(v => isAncestor(hit.id, v.vote));
+    const statusColor = hit.status === 'finalized' ? 'var(--emerald)' : hit.status === 'justified' ? 'var(--purple)' : 'var(--fg)';
+    ttp.innerHTML = `
+      <div style="font-weight:800;margin-bottom:4px;">Block ${hit.label}</div>
+      <div>Slot: <b>${hit.slot}</b></div>
+      <div>Status: <b style="color:${statusColor};">${hit.status}</b></div>
+      <div>Subtree weight: <b style="color:var(--cyan);">${w} ETH</b></div>
+      <div>Voters: ${vs.length ? vs.map(v => `<b style="color:${v.color};">${v.name}</b>`).join(', ') : '—'}</div>
+      ${state.head === hit.id ? '<div style="color:#b45309;font-weight:800;margin-top:4px;">★ Canonical GHOST HEAD</div>' : ''}`;
+    const wrapRect = cvs.closest('.canvas-stage').getBoundingClientRect();
+    ttp.style.left = Math.min(wrapRect.width - 230, Math.max(8, e.clientX - wrapRect.left + 16)) + 'px';
+    ttp.style.top = Math.max(8, e.clientY - wrapRect.top - 12) + 'px';
+    ttp.classList.add('show');
+    cvs.style.cursor = 'pointer';
+  } else {
+    ttp.classList.remove('show');
+    cvs.style.cursor = 'default';
+  }
 });
-cvs.addEventListener('mouseleave',()=>ttp.classList.remove('show'));
-window.addEventListener('resize',()=>{if(state.blocks)renderTree();});
+cvs.addEventListener('mouseleave', () => ttp.classList.remove('show'));
+window.addEventListener('resize', () => { if (state.blocks) renderTree(); });
 init();
 </script>
 </body>
