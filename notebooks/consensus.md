@@ -8,50 +8,49 @@
 
 ## 1. Executive Overview: The Consensus Layer on the Strawmap
 
-On the L1 Strawmap (updated Nov 2, 2026), the **Consensus Layer (CL)** occupies the top amber-and-green band spanning **3 themes**, **6 sub-rows**, **20 CL components**, and **1 cross-layer zkVM dependency** (`leanVM PQ proofs`), converging toward two CL North Stars:
+On the L1 Strawmap (updated **Nov 27, 2026**), the **Consensus Layer (CL)** occupies the top orange band spanning **3 themes**, **6 sub-rows**, **19 CL components**, and **1 cross-layer zkVM dependency** (`leanVM proofs` in `Hegotá`), converging toward two North Stars:
 
 - **`fast L1` (`finality in seconds`)** — reducing confirmation and finality from ~12.8–16 minutes toward single-slot / few-second guarantees.
-- **`post quantum L1` (`hash-based`)** — migrating signatures, commitments, randomness, and state proofs away from elliptic curves (`BLS12-381`, KZG) to hash-based cryptography (`leanXMSS`, `leanVM`, `cl-asm`).
+- **`PQAI L1` (`hash-based`, targeted in `I*` / mid 2028)** — migrating signatures, commitments, randomness, and state proofs away from elliptic curves (`BLS12-381`, KZG) to Post-Quantum & Post-AI (**PQAI**) hash-based cryptography (`leanXMSS`, `leanVM`, `cl-asm`).
 
 ```mermaid
 flowchart LR
   subgraph L["Latency"]
-    FCR["fast confirmation<br/>(Glamsterdam)"] --> DC["decoupled consensus<br/>(I*)"]
-    DC --> ORF["1-round finality<br/>(L*)"]
-    QS["quick slots EIP-8198<br/>(J*)"] --> SDD["slot duration decreases<br/>(longer term)"] --> FL1(("fast L1<br/>finality in seconds"))
+    FCR["fast confirmation<br/>(Glamsterdam)"] --> DC["decoupled consensus<br/>(I* headliner)"]
+    DC --> ORF["1-round finality<br/>(L* headliner)"]
+    QS["quick slots EIP-8198<br/>(J* headliner)"] --> SDD["slot duration decreases<br/>(K* – longer term)"] --> FL1(("fast L1<br/>finality in seconds"))
     ORF --> TDR["tech debt reset<br/>(L*)"]
     DC --> APS["attester-proposer sep.<br/>(L*)"]
-    DC --> XMSS["leanXMSS PQ attestations<br/>(J*)"]
+    DC --> XMSS["leanXMSS attestations<br/>(I*)"]
   end
 
   subgraph A["Accessibility"]
-    CS["crypto specs in Lean 4<br/>(Hegotá)"] --> LCL["leanCL STF in Lean 4<br/>(J*)"]
-    LCL --> TDR
+    LCL["leanCL STF in Lean 4<br/>(K*)"] --> TDR
     LCL --> CLASM["real-time cl-asm proofs<br/>(L*)"]
   end
 
-  subgraph C["Cryptography"]
+  subgraph C["Cryptography (PQAI)"]
     CLASM --> AR["51% attack auto-recovery<br/>(longer term)"]
     CLASM --> SSLE["secret proposers<br/>(longer term)"]
     CLASM --> POOL["CL-enshrined shielded pool<br/>(longer term)"]
-    PQR["post quantum registrations<br/>(Hegotá)"] --> XMSS --> PQL1(("post quantum L1<br/>hash-based"))
-    LVM["leanVM PQ proofs<br/>(cross-layer I*)"] --> XMSS
+    PQR["leanXMSS registrations<br/>(Hegotá · PR #12609)"] --> XMSS --> PQL1(("PQAI L1<br/>hash-based · I*"))
+    LVM["leanVM proofs<br/>(cross-layer Hegotá)"] --> XMSS
   end
 ```
 
 ### Fork Horizon & Upgrade Governance
 
-| Fork | Target Status | Canonical Meta / Tracker | Key CL Components on Strawmap |
+| Fork | Target Window & PQAI Phase | Canonical Meta / Tracker | Key CL Components on Strawmap |
 | :--- | :--- | :--- | :--- |
-| **Glamsterdam** (`G*`) | Active Dev / Testnet (Gloas CL) | [forkcast.org/upgrade/glamsterdam/](https://forkcast.org/upgrade/glamsterdam/), [EIP-7773](https://eips.ethereum.org/EIPS/eip-7773) | `fast confirmation` (non-HF), `ePBS` (**SFI**, EIP-7732) |
-| **Hegotá** (`H*`) | Next Planned Upgrade (Heze CL) | [forkcast.org/upgrade/hegota/](https://forkcast.org/upgrade/hegota/) | `FOCIL` (**SFI**, EIP-7805), `cryptography specs in Lean 4`, `post quantum registrations` (`⚛`) |
-| **`I*`** | Research / Scoping | — | `decoupled consensus`, `tapered issuance burn` (EIP-8363, `🤔`), `leanVM PQ proofs` (cross-layer `⚛`) |
-| **`J*`** | Research / Feature Prototyping | — | `quick slots` (EIP-8198), `leanCL STF in Lean 4`, `leanXMSS PQ attestations` (`⚛`) |
-| **`K*`** | Research Horizon | — | Transition bridge between `J*` and `L*` |
-| **`L*`** | Major Architecture Reset | — | `1-round finality`, `attester-proposer separation` (`🤔`), `tech debt reset`, `real-time cl-asm proofs` |
-| **`longer term`** | End-State R&D | — | `slot duration decreases`, `return to 1M attesters` (`🤔`), `distributed block building`, `51% attack auto-recovery`, `secret proposers`, `CL-enshrined shielded pool` |
+| **Glamsterdam** (`G*`) | Early 2027 · `no PQAI` (Gloas CL) | [forkcast.org/upgrade/glamsterdam/](https://forkcast.org/upgrade/glamsterdam/), [EIP-7773](https://eips.ethereum.org/EIPS/eip-7773) | `fast confirmation` (offchain), `ePBS` (**SFI**, headliner, EIP-7732) |
+| **Hegotá** (`H*`) | Late 2027 · `some PQAI` (Heze CL) | [forkcast.org/upgrade/hegota/](https://forkcast.org/upgrade/hegota/) | `FOCIL` (**SFI**, headliner, EIP-7805), `leanXMSS registrations` (`#`, [PR #12609](https://github.com/ethereum/EIPs/pull/12609)), `leanVM proofs` (cross-layer `#`, offchain) |
+| **`I*`** | Mid 2028 · `full PQAI` | — | `decoupled consensus` (headliner), `leanXMSS attestations` (`#`), **`PQAI L1`** (cross-layer North Star) |
+| **`J*`** | Early 2029 | — | `quick slots` (headliner, EIP-8198), `tapered issuance burn` (EIP-8363, `🤔`) |
+| **`K*`** | Late 2029 | — | `leanCL STF in Lean 4` (offchain), `slot duration decreases` (starts `K*`) |
+| **`L*`** | Mid 2030 · Architecture Reset | — | `1-round finality` (headliner), `attester-proposer separation` (`🤔`), `tech debt reset`, `real-time cl-asm proofs` |
+| **`longer term`** | End-State R&D | — | `slot duration decreases` (cont.), `return to 1M attesters` (`🤔`), `distributed block building`, `51% attack auto-recovery`, `secret proposers`, `CL-enshrined shielded pool` |
 
-> **Legend:** `SFI` = Scheduled for Inclusion · `⚛` = Quantum-resistance / post-quantum milestone · `🤔` = Open research / design debate.
+> **Legend:** `SFI` = Scheduled for Inclusion · `#` = PQAI (Post-Quantum & Post-AI hash-based milestone, replacing `⚛`) · `🤔` = Open research / design debate.
 
 ---
 
@@ -96,15 +95,15 @@ The Latency track attacks Ethereum's two user-facing bottlenecks: **block time**
   - **Lighthouse:** Implemented in [lighthouse/consensus/fast_confirmation/src/lib.rs](./lighthouse/consensus/fast_confirmation/src/lib.rs) (`on_fast_confirmation`, `precompute_chain_attestation_scores`, `RootBalanceMap`), plus persistence ([persisted_fast_confirmation.rs](./lighthouse/beacon_node/beacon_chain/src/persisted_fast_confirmation.rs)) and SSE events, currently defaulting to `FastConfirmationMode::Disabled` in [chain_config.rs](./lighthouse/beacon_node/beacon_chain/src/chain_config.rs).
 - **Gap:** Ready in client codebases as opt-in; production rollout, ePBS (`Gloas`) integration, and enabling by default remain for the Glamsterdam cycle.
 
-### 3.2 `decoupled consensus` (`I*`)
+### 3.2 `decoupled consensus` (`I*` · CL Headliner)
 - **Strawmap link:** [Unblocking faster finality with decoupled consensus](https://ethresear.ch/t/unblocking-faster-finality-with-decoupled-consensus/24527/1)
 - **Target & Mechanism:** Breaks Gasper's core structural coupling where `1/32` of the validator set attests in every slot on the critical path. Shrinking committees speeds up slots but slows finality (more slots needed per round), while enlarging committees speeds up finality but stalls slots due to signature aggregation load. Decoupled consensus splits the architecture into two pipelines:
   1. **Fast Block Production Pipeline:** Uses a small, randomly sampled committee (e.g., ~512 validators, ideally VRF-selected) for rapid head voting and block production without network congestion.
   2. **Asynchronous Finality Pipeline:** Conducted by the broader validator set independently of rigid epoch boundaries, pairing hybrid fork-choice/finality constructions (such as *Majorum* and *Goldfish*) with **expiring vote weights** (fixing legacy LMD-GHOST's non-expiring votes to eliminate reorg/balancing attacks).
-- **Throughlines:** Directly unblocks **`1-round finality`**, **`attester-proposer separation`**, and **`leanXMSS PQ attestations`** (which are far larger/heavier to aggregate than BLS).
+- **Throughlines:** Directly unblocks **`leanXMSS attestations`** (now in `I*`), **`1-round finality`** (`L*`), and **`attester-proposer separation`** (`L*`).
 - **Current Implementation & Gap:** **0% implemented in workspace.** Current specs and clients remain coupled via slot-synchronous `1/32` epoch committees and non-expiring LMD-GHOST `LatestMessage` votes.
 
-### 3.3 `quick slots` (`J*`, `EIP-8198`) & `slot duration decreases` (`longer term`)
+### 3.3 `quick slots` (`J*` · CL Headliner, `EIP-8198`) & `slot duration decreases` (`K*` – `longer term`)
 - **Strawmap link:** [EIP-8198](https://eips.ethereum.org/EIPS/eip-8198)
 - **Target & Mechanism:** `EIP-8198` turns slot duration from a static genesis constant (`12000 ms`) into a **fork-specific schedule** (`get_slot_durations()`, `get_slot_duration_ms(epoch)`), initially lowering slots from **12s to 10s** (`SLOT_DURATION_MS_EIP8198: Uint64(10000)`). To preserve wall-clock economics:
   - Intra-slot deadlines remain expressed in **basis points** of the slot duration.
@@ -156,10 +155,10 @@ The Accessibility track restructures **who participates in block production and 
   - **Prysm:** Early types and state upgrade implemented in [core/heze/upgrade.go](./prysm/beacon-chain/core/heze/upgrade.go) and [api/server/structs/heze.go](./prysm/api/server/structs/heze.go) (`ExecutionPayloadBidHeze` with `InclusionListBits`), plus [focil-types changelog](./prysm/changelog/syjn99_focil-types.md).
   - **Lighthouse:** More advanced: [upgrade/heze.rs](./lighthouse/consensus/state_processing/src/upgrade/heze.rs), [inclusion_list.rs](./lighthouse/consensus/types/src/execution/inclusion_list.rs), [inclusion_list_store.rs](./lighthouse/beacon_node/beacon_chain/src/inclusion_list_store.rs), and [gossip_verified_inclusion_list.rs](./lighthouse/beacon_node/beacon_chain/src/inclusion_list_verification/gossip_verified_inclusion_list.rs).
 
-### 4.3 `tapered issuance burn` (`I*`, `EIP-8363` · `🤔`)
+### 4.3 `tapered issuance burn` (`J*`, `EIP-8363` · `🤔`)
 - **Strawmap link:** [EIP-8363](https://eips.ethereum.org/EIPS/eip-8363)
 - **Target & Mechanism:** Proposes altering PoS issuance economics by deducting and burning a fraction of validator duty rewards at epoch boundaries on a sloping curve, tapering net staking issuance toward **zero** as the staked ETH ratio approaches **~50% of total supply** to avoid excess dilution and LST dominance.
-- **Status & Gap:** **0% implemented in workspace**; marked `🤔` and withdrawn from immediate Hegotá fork scoping following community debate over solo-staker economics.
+- **Status & Gap:** **0% implemented in workspace**; moved from `I*` to `J*` on the Nov 27 Strawmap, marked `🤔`, and withdrawn from immediate Hegotá fork scoping following community debate over solo-staker economics.
 
 ### 4.4 `attester-proposer separation` (`L*` · `🤔`) & `distributed block building` (`longer term`)
 - **Strawmap link:** [APS research call](https://www.youtube.com/watch?v=5OOzMqCOoKM) (with related Attester-Includer Separation discussions on ethresear.ch).
@@ -168,11 +167,11 @@ The Accessibility track restructures **who participates in block production and 
   - **`distributed block building`:** Longer-term goal to decentralize payload construction itself across multiple builders/nodes (encrypted mempools, threshold/MPC or multi-builder assembly) so no single centralized builder monopoly captures MEV or censors transactions.
 - **Gap:** Purely conceptual / research stage (`0%` in local specs/clients).
 
-### 4.5 `cryptography specs in Lean 4` (Hegotá) & `leanCL STF in Lean 4` (`J*`)
-- **Strawmap links:** [ethereum/cryptography-specs](https://github.com/ethereum/cryptography-specs) (**EthLib**) and [leanEthereum/leanSpec](https://github.com/leanEthereum/leanSpec).
+### 4.5 `leanCL STF in Lean 4` (`K*`) *(and EthLib cryptography specs)*
+- **Strawmap links:** [leanEthereum/leanSpec](https://github.com/leanEthereum/leanSpec) (and supporting [ethereum/cryptography-specs](https://github.com/ethereum/cryptography-specs) **EthLib**).
 - **Target & Mechanism:**
-  - **`cryptography specs in Lean 4` (EthLib):** A shared library of formally verified Ethereum cryptographic primitives in Lean 4 (`Hash`, `Secp256k1`, `BLS12-381`, `KZG`, `Merkle`, `Xmss` for `leanXMSS`, `Sphincs` for `leanSPHINCS`, `Vrf`, `Ssz`, `Gossip`), allowing proofs checked by the Lean kernel and optional client bindings.
-  - **`leanCL STF in Lean 4` (`leanSpec`):** Next-generation minimal CL specification (`lstar` fork modules: `state_transition.py`, `fork_choice.py`, `aggregation.py`, `validator_duties.py`) serving as the clean executable target for Lean 4 formalization and proving `cl-asm` equivalence.
+  - **`leanCL STF in Lean 4` (`leanSpec`):** Moved to **`K*`** (offchain) in the Nov 27 Strawmap to reflect the accelerated PQAI push in `H*`–`I*`. Provides the next-generation minimal CL specification (`lstar` fork modules: `state_transition.py`, `fork_choice.py`, `aggregation.py`, `validator_duties.py`) serving as the clean executable target for Lean 4 formalization and proving `cl-asm` equivalence.
+  - **`cryptography specs in Lean 4` (EthLib):** Supporting shared library of formally verified Ethereum cryptographic primitives in Lean 4 (`Hash`, `Secp256k1`, `BLS12-381`, `KZG`, `Merkle`, `Xmss`, `Sphincs`, `Vrf`, `Ssz`, `Gossip`), now tracked off the main fork grid.
 - **Gap:** Local workspace still uses Python markdown specs ([consensus-specs](./consensus-specs)) tested via pytest vector generators rather than Lean 4 proofs or `leanSpec`'s `lstar` fork.
 
 ### 4.6 `tech debt reset` (`L*`)
@@ -202,7 +201,7 @@ The Accessibility track restructures **who participates in block production and 
 
 ---
 
-## 5. Theme 3: Cryptography (`proofs` & `quantum` + `leanVM` → `post quantum L1`)
+## 5. Theme 3: Cryptography (`proofs` & `PQAI` + `leanVM` → `PQAI L1`)
 
 Ethereum's current CL relies on `BLS12-381` pairings (quantum-breakable via Shor's algorithm) and committee-signed light clients (`SyncCommittee`) instead of validity proofs. The Cryptography theme replaces both with **hash-based signatures** and **SNARK proofs of consensus**.
 
@@ -218,24 +217,24 @@ Ethereum's current CL relies on `BLS12-381` pairings (quantum-breakable via Shor
 - **Target & Mechanism:** Eliminates predictable proposer schedules (currently exposed deterministically at least 1 epoch in advance via `ProposerLookahead` in Fulu / EIP-7917!) to prevent targeted proposer DoS attacks and MEV bribery. Using SSLE / Whisk-style blinded commitment shuffles and ZK proofs (`cl-asm`), **only the selected proposer knows its slot** until it publishes the block alongside a zero-knowledge proof of election.
 - **Gap:** Current **Fulu** went the *opposite* direction in the short term (`EIP-7917` explicitly precomputes `ProposerLookahead` in `BeaconState` to aid preconfirmations!). Secret proposers remain `0%` implemented.
 
-### 5.3 `post quantum registrations` (Hegotá · `⚛`)
-- **Strawmap link:** [Exploring the design space for a post-quantum public key registry for Ethereum validators](https://ethresear.ch/t/exploring-the-design-space-for-a-post-quantum-public-key-registry-for-ethereum-validators/25040)
-- **Target & Mechanism:** Decouples **key generation/registration** from **consensus enforcement**. Before a later fork switches attestation verification from BLS to PQ signatures, validators proactively register PQ public keys (e.g., `leanXMSS` keys) into an on-chain registry using normal deposit/validator workflows. This avoids an emergency "flag day" migration from cold storage.
+### 5.3 `leanXMSS registrations` (Hegotá · `#`, `EIP`)
+- **Strawmap link:** [ethereum/EIPs#12609](https://github.com/ethereum/EIPs/pull/12609) *(renamed from `post quantum registrations`)*
+- **Target & Mechanism:** Decouples **key generation/registration** from **consensus enforcement**. Before `I*` switches attestation verification from BLS to `leanXMSS`, validators proactively register `leanXMSS` PQAI public keys into an on-chain registry during `Hegotá` (`some PQAI`). This avoids an emergency "flag day" migration from cold storage.
 - **Gap:** **0% implemented** in local `consensus-specs/specs/heze/` (`Validator` container only stores a single 48-byte `BLSPubkey`), Prysm, or Lighthouse.
 
-### 5.4 Cross-Layer Input: `leanVM PQ proofs` (`I*` · `⚛`)
+### 5.4 Cross-Layer Input: `leanVM proofs` (Hegotá · `#`, Offchain)
 - **Strawmap link:** [leanEthereum/leanVM](https://github.com/leanEthereum/leanVM)
-- **Target & Mechanism:** A minimal, hash-based zkVM (using KoalaBear/small-field STARKs) built specifically to aggregate post-quantum signatures that lack native algebraic aggregation like BLS. Reported README benchmarks on `leanVM`:
+- **Target & Mechanism:** Accelerated from `I*` to **`Hegotá`** (late 2027) as an offchain cross-layer milestone. A minimal, hash-based zkVM (using KoalaBear/small-field STARKs) built specifically to aggregate post-quantum signatures that lack native algebraic aggregation like BLS. Reported README benchmarks on `leanVM`:
   - **`leanXMSS` aggregation:** `1600/s`
   - **`leanSPHINCS` aggregation:** `500/s`
   - **`leanDA` commitment:** `3.2 MiB/s`
   - **2-to-1 recursion:** `140 ms` · **KECCAK proving:** `700K/s`
-- **Role in CL:** Directly feeds `leanXMSS PQ attestations` (compressing thousands of XMSS signatures per slot via recursive proof trees) and `tech debt reset` (aggregation cleanups). Not yet present in any local workspace repo.
+- **Role in CL:** Directly feeds `leanXMSS attestations` in `I*` (compressing thousands of XMSS signatures per slot via recursive proof trees) and `tech debt reset` (aggregation cleanups). Not yet present in any local workspace repo.
 
-### 5.5 `leanXMSS PQ attestations` (`J*` · `⚛` → `post quantum L1`)
+### 5.5 `leanXMSS attestations` (`I*` · `#` → `PQAI L1`)
 - **Strawmap link:** [leanSpec XMSS module](https://github.com/leanEthereum/leanSpec/tree/main/src/lean_spec/spec/crypto/xmss)
-- **Target & Mechanism:** Replaces `BLS12-381` attestation signatures with **Generalized XMSS (`leanXMSS`)**, a stateful hash-based signature scheme built over **Poseidon** and the **KoalaBear** prime field (`P`), Winternitz target-sum codeword encoding (`TARGET_SUM`, `DIMENSION`), and a two-layer Merkle structure (`_expand_activation_time` splits a `2^LOG_LIFETIME` slot lifetime into `sqrt(lifetime)` bottom trees).
-  - Because stateful hash-based signatures are kilobyte-sized and cannot be summed algebraically, `leanXMSS` pairs with `leanVM` recursion and `decoupled consensus` / attester caps to keep gossip and finality verification within slot budgets.
+- **Target & Mechanism:** Accelerated from `J*` to **`I*`** (mid 2028) to deliver **`full PQAI`** alongside `leanDA sampling` and `leanSPHINCS aggregation`. Replaces `BLS12-381` attestation signatures with **Generalized XMSS (`leanXMSS`)**, a stateful hash-based signature scheme built over **Poseidon** and the **KoalaBear** prime field (`P`), Winternitz target-sum codeword encoding (`TARGET_SUM`, `DIMENSION`), and a two-layer Merkle structure (`_expand_activation_time` splits a `2^LOG_LIFETIME` slot lifetime into `sqrt(lifetime)` bottom trees).
+  - Because stateful hash-based signatures are kilobyte-sized and cannot be summed algebraically, `leanXMSS` pairs with `leanVM` recursion (`Hegotá`) and `decoupled consensus` (`I*`) / attester caps to keep gossip and finality verification within slot budgets.
 - **Current Implementation & Gap:** **0% implemented** in local workspace (`prysm` and `lighthouse` use `blst` for `BLS12-381` exclusively).
 
 ### 5.6 `CL-enshrined shielded pool` (`longer term`)
@@ -251,19 +250,18 @@ Ethereum's current CL relies on `BLS12-381` pairings (quantum-breakable via Shor
 
 | Strawmap Box | Fork / Horizon | Specs in Workspace | Client Status (`Prysm` / `Lighthouse` / `ZRNT`) | Primary Architectural Shift Required |
 | :--- | :--- | :--- | :--- | :--- |
-| **fast confirmation** | Glamsterdam (no HF) | `specs/{phase0,bellatrix,gloas}/fast-confirmation.md` | **Implemented (opt-in)** in Prysm (`--enable-fast-confirmation`) & Lighthouse (`fast_confirmation` crate) | Enable by default & verify post-Gloas (`get_safe_execution_block_hash`) |
-| **ePBS** (`EIP-7732`) | Glamsterdam (`SFI`) | `specs/gloas/` | **Active Dev** in Prysm, Lighthouse & `beacon-APIs`; absent in `zrnt` | Split `BeaconBlock` bid vs `ExecutionPayloadEnvelope`; add `Builder` & 512-member `PTC` |
-| **FOCIL** (`EIP-7805`) | Hegotá (`SFI`) | `specs/heze/` | **Early Dev** (Prysm upgrade/structs; Lighthouse IL store + gossip verification) | Enforce `InclusionList` satisfaction in fork choice; remove `eth1_data`/`deposits` (`EIP-8015`) |
-| **crypto specs in Lean 4** | Hegotá | None (`consensus-specs` is Python) | N/A (external `ethereum/cryptography-specs` EthLib) | Formalize hashes, BLS, KZG, XMSS, SSZ in Lean 4 kernel proofs |
-| **PQ registrations** (`⚛`) | Hegotá | None | None (`Validator` has `BLSPubkey` only) | Add on-chain PQ pubkey registry before switching signature verification |
-| **decoupled consensus** | `I*` | None | None (`1/32` slot committees, non-expiring LMD-GHOST) | Split fast VRF block-production committees from asynchronous finality + expiring weights |
-| **tapered issuance burn** (`EIP-8363`) | `I*` (`🤔`) | None | None | Epoch-level reward deduction & burn curve targeting 0 net issuance near 50% staked |
-| **leanVM PQ proofs** (`⚛`) | `I*` (cross-layer) | None | None | Minimal hash-based STARK zkVM (`leanVM`) for recursive PQ aggregation |
-| **quick slots** (`EIP-8198`) | `J*` | `specs/_features/eip8198/` (10s slots on Heze) | None | Variable fork slot duration (`r`, `r**2` leak scaling) across client clocks & state math |
-| **leanCL STF in Lean 4** | `J*` | None (`specs` remain Python) | None | Adopt minimal `leanSpec` (`lstar`) STF architecture + Lean 4 verification |
-| **leanXMSS PQ attestations** (`⚛`) | `J*` | None (`eip8321` only covers PQ RANDAO) | None (`blst` BLS12-381 only) | Migrate attestation signatures to stateful Poseidon/KoalaBear XMSS + `leanVM` recursion |
-| **1-round finality** | `L*` | None | None (2-round Casper FFG) | Dual-path single-round BFT finality (~95% fast path + slow fallback) |
+| **fast confirmation** | Glamsterdam (offchain) | `specs/{phase0,bellatrix,gloas}/fast-confirmation.md` | **Implemented (opt-in)** in Prysm (`--enable-fast-confirmation`) & Lighthouse (`fast_confirmation` crate) | Enable by default & verify post-Gloas (`get_safe_execution_block_hash`) |
+| **ePBS** (`EIP-7732`) | Glamsterdam (`SFI`, headliner) | `specs/gloas/` | **Active Dev** in Prysm, Lighthouse & `beacon-APIs`; absent in `zrnt` | Split `BeaconBlock` bid vs `ExecutionPayloadEnvelope`; add `Builder` & 512-member `PTC` |
+| **FOCIL** (`EIP-7805`) | Hegotá (`SFI`, headliner) | `specs/heze/` | **Early Dev** (Prysm upgrade/structs; Lighthouse IL store + gossip verification) | Enforce `InclusionList` satisfaction in fork choice; remove `eth1_data`/`deposits` (`EIP-8015`) |
+| **leanXMSS registrations** (`#`) | Hegotá ([PR #12609](https://github.com/ethereum/EIPs/pull/12609)) | None | None (`Validator` has `BLSPubkey` only) | Add on-chain `leanXMSS` pubkey registry before switching signature verification |
+| **leanVM proofs** (`#`) | Hegotá (cross-layer, offchain) | None | None | Minimal hash-based STARK zkVM (`leanVM`) for recursive PQAI aggregation |
+| **decoupled consensus** | `I*` (headliner) | None | None (`1/32` slot committees, non-expiring LMD-GHOST) | Split fast VRF block-production committees from asynchronous finality + expiring weights |
+| **leanXMSS attestations** (`#`) | `I*` (`full PQAI`) | None (`eip8321` only covers PQ RANDAO) | None (`blst` BLS12-381 only) | Migrate attestation signatures to stateful Poseidon/KoalaBear XMSS + `leanVM` recursion |
+| **quick slots** (`EIP-8198`) | `J*` (headliner) | `specs/_features/eip8198/` (10s slots on Heze) | None | Variable fork slot duration (`r`, `r**2` leak scaling) across client clocks & state math |
+| **tapered issuance burn** (`EIP-8363`) | `J*` (`🤔`) | None | None | Epoch-level reward deduction & burn curve targeting 0 net issuance near 50% staked |
+| **leanCL STF in Lean 4** | `K*` (offchain) | None (`specs` remain Python) | None | Adopt minimal `leanSpec` (`lstar`) STF architecture + Lean 4 verification |
+| **1-round finality** | `L*` (headliner) | None | None (2-round Casper FFG) | Dual-path single-round BFT finality (~95% fast path + slow fallback) |
 | **APS** (`🤔`) | `L*` | None | None | Decouple attesters from proposers completely (beyond builder separation) |
 | **tech debt reset** | `L*` | Partial seeds (`eip8015`, `eip8321`) | None | Clean-slate SNARK-friendly CL STF (BLAKE3 state tree, no sync committee/min-max balance, "staker" roles) |
 | **real-time cl-asm proofs** | `L*` | Only EL proofs (`eip8025`) | None | Canonical RISC-V guest program for CL STF proven <= 1 slot on CPU; replaces `SyncCommittee` |
-| **slot duration ↓ / 1M attesters / dist. building / 51% recovery / SSLE / shielded pool** | `longer term` | None (`Fulu` added deterministic `EIP-7917` lookahead, opposite of SSLE) | None | Stateless local balances, daily unlinkable validator keys, ZK SSLE, sampled timeliness detectors |
+| **slot duration ↓ (`K*`+) / 1M attesters / dist. building / 51% recovery / SSLE / shielded pool** | `K*` – `longer term` | None (`Fulu` added deterministic `EIP-7917` lookahead, opposite of SSLE) | None | Stateless local balances, daily unlinkable validator keys, ZK SSLE, sampled timeliness detectors |
